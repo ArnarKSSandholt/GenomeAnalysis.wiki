@@ -2,6 +2,7 @@
    - Since L. ferriphilum was sequenced using the PacBio method, FastQC can’t be used for a quality check.  Fortunately, the Canu assembly software has a built-in quality check so that will be used.
 1. Genome assembly
    - With the reads quality checked, the genome can be assembled.  Here, we use Canu for the assembly.  This process is the most time consuming part of the project, likely taking around 12 hours.  The aim is to run it for the first time no later than April 5th.
+   - Use Circlator to circularize the genome
 1. Assembly quality check
    - To quality check the assembly, we use Quast and/or MUMmerplot.
    - De novo annotation and comparative annotation.  Also use RNAseq data to check annotation
