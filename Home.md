@@ -1,4 +1,7 @@
-Welcome to the GenAnalysis_Lferriphilum wiki!
+Welcome to the wiki for my project in the Genome Analysis course at Uppsala University.
 
+## Aim
+The aim of this project is to replicate and hopefully improve upon the results of the paper [Multi-omics Reveals the Lifestyle of the Acidophilic, Mineral-Oxidizing Model Species Leptospirillum ferriphilum](https://aem.asm.org/content/84/3/e02091-17).  The aim of the paper was to increase understanding of L. ferriphilum by sequencing and annotating the entire genome, which could help elucidate the mechanisms the bacterium uses to survive in the extreme environment it is native to.  This environment includes pH between 1.1 and 1.8 and a large amount of metals and reactive oxygen species (ROS).  All these factors need to be addressed by L. ferriphilum to maintain a viable environment within the cell.  L. ferriphilum is already used in biomining, where it extracts metals from compounds that are difficult to harvest by other means. In order to understand which genes are active in the process, the aim was to run a differential expression analysis on the species, comparing expression during growth in bioleaching flasks, where the only energy source was copper mineral chalcopyrite (CuFeS), and in a bioreactor with more varied energy sources.  
 
-This wiki will show relevant information for my project in the Genome Analysis course at Uppsala University.
+## Data
+For running the analyses, there are two sets of data.  The first dataset is the result of a PacBio sequencing of the L. ferriphilum genome.  This data will be used to analyse and define the genome of the bacterium.  The second dataset is Illumina RNA sequencing data from L. ferriphilum grown in two different environments.  This data will be used to run a differential expression analysis and get an expression profile for each environment.
