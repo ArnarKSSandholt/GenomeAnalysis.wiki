@@ -11,7 +11,8 @@
 1. Identify genes of interest for the lifestyle of L. ferriphilum, such as proton pumps (for pH control), metal resistance systems, biofilm formation systems and oxidative stress management.
 1. RNA expression analysis.
    - The RNA data comes pre-trimmed but it may still need quality checking with FastQC and Trimmomatic.
-   - Once the quality has been assured, the reads must be mapped on to the assembled genome (and possibly other reference genomes) using TopHat or BWA.
+   - Once the quality has been assured, the RNA reads need to be assembled into whole transcripts.  This will be done with Trinity.
+   - Once assembled, the transcripts must be mapped on to the assembled genome (and possibly other reference genomes) using BWA.
    - With the RNA reads mapped on to the genome, an alignment in a per-position format must be generated with SAMtools.  HTSeq will then be used to count the number of reads on a per-gene basis.  
    - Finally, the DESeq2 package for R will be used to analyse the expression data and test for differential expression.
    - The RNA analysis should be done by April 30th.
