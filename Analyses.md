@@ -4,5 +4,10 @@ The first step of the analysis was to assemble the reads from the PacBio sequenc
 
 The following command was used to run Canu:
 
-`Insert Canu command here`
+`canu \
+ -p lferriphilum -d lferriphilum-mix \
+ genomeSize=2.6m \
+ -pacbio-raw GenomeAnalysis/GenomeAnalysis/data/DNA_data/ERR2028*.fastq.gz \
+ stopOnReadQuality=false \
+ maxThreads=4`
 
