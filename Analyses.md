@@ -53,13 +53,32 @@ These repeats are fairly long, ~20000 bp.  That means that several genes are lik
 
 `samtools faidx lferr_genome.fasta tig00000001:1-2546901 > lferr_genome_final.fasta`
 
+!Add results from table!
+
 
 ![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/20190405_quality_assessment/gepard_dotplots/dotplot_final.jpeg)
 
+!Might want to run Quast again on the edited sequence and show results!
 
-
+From the dotplot, we can see that there are no more large repeats.  With these changes, the assembly should be ready for the next step of the analysis.
 
 ## 3. Annotation
 
-## 4. 
+In this project, we are interested in understanding the mechanisms that allow _L. ferriphilum_ to survive and thrive in the extreme environment that it is found in as well as those behind it's ability to metabolize iron and other metals.  To accomplish this, we want to annotate the genome of _L. ferriphilum_ both structurally and functionally.  This means that we must not only locate both protein coding and RNA coding genes but we must also find the function of the product they can be translated into.  Both of these goals can be achieved using Prokka, a type of annotation software.  
+
+## 4. Synteny comparison
+
+
+
+## 5. RNA read quality assessment
+
+
+
+## 6. RNA mapping and counting
+
+
+
+## 7. RNA expression analysis
+
+
 
