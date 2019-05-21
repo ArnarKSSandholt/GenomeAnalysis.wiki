@@ -37,11 +37,26 @@ Here, only two flags were used.  -R indicates the reference genome while -t indi
 
 The result from Quast was that the entire length of the largest contig could be aligned perfectly to the reference but only in two pieces and so it was classified as misassembled.  The other 7 contigs either aligned with portions of the largest contig or didn't align with anything and therefore, they were not used for any further analyses.
 
-The reason for Quast reporting the assembly as a misassembly appears to be that the arbitrary starting point on the circular genome of _L. ferriphilum_ was different in the new assembly compared to the reference.  The alignment can be seen in the dotplot below:
+The reason for Quast reporting the assembly as a misassembly appears to be that the arbitrary starting point on the circular genome of _L. ferriphilum_ was different in the new assembly compared to the reference.  The alignment can be seen in the dotplot below, generated using Gepard:
 
-Insert dotplot here!
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/20190405_quality_assessment/gepard_dotplots/dotplot_1contig_lferrart.jpeg)
 
-With that being said, the dotplot also shows that there was a repeat put into the new assembly that was not present in the reference.  
+While it is clear that the new assembly aligns with the old, we can see one issue here:  There is an inverted repeat present at the start of the assembly and a normal repeat at either the start or end of the assembly, effectively an overlap.  If you look closely, the same can be seen in the reference genome. For a clearer picture of the repeats, see the dotplot below:
+
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/20190405_quality_assessment/gepard_dotplots/dotplot_1contigx2_nocut.jpeg)
+
+These repeats are fairly long, ~20000 bp.  That means that several genes are likely to be found on them and this could cause issues for later stages of the analysis, especially RNA mapping due to single reads mapping to many locations.  Therefore, it is important to get rid of these.  To find the exact location of the repeats, the NUCmer function of MUMmer was used.  Then, Samtools was used to cut off the right parts of the sequence.  See the commands below and the final dotplot:
+
+`nucmer -maxmatch -nosimplify lferr_genome.fasta lferr_genome.fasta`
+
+`show-coords -lrcTH out.delta > overlap_coord.out`
+
+`samtools faidx lferr_genome.fasta tig00000001:1-2546901 > lferr_genome_final.fasta`
+
+
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/20190405_quality_assessment/gepard_dotplots/dotplot_final.jpeg)
+
+
 
 
 ## 3. Annotation
