@@ -30,12 +30,14 @@ With the contigs assembled, there was now a need to assess the quality of the as
 The following command was used to run Quast:
 
 `
-/sw/bioinfo/quast/4.5.4/rackham/bin/quast.py lferriphilum_1contig.fasta -R OBMB01.fasta -t 4
+/sw/bioinfo/quast/4.5.4/rackham/bin/quast.py lferriphilum.contigs.fasta -R OBMB01.fasta -t 4
 `
 
 Here, only two flags were used.  -R indicates the reference genome while -t indicates the number of threads used.
 
-The result from Quast was that the entire contig could be aligned perfectly to the reference but only in two pieces and so it was classified as misassembled.  The reason for this is that the arbitrary starting point on the circular genome of _L. ferriphilum_ was different in the new assembly compared to the reference.  As the dotplot below shows, the two align perfectly and the assembly could be called a success.
+The result from Quast was that the entire length of the largest contig could be aligned perfectly to the reference but only in two pieces and so it was classified as misassembled.  The other 7 contigs either aligned with portions of the largest contig or didn't align with anything and therefore, they were not used for any further analyses.
+
+The reason for Quast reporting the assembly as a misassembly appears to be that the arbitrary starting point on the circular genome of _L. ferriphilum_ was different in the new assembly compared to the reference.  The alignment can be seen in the dotplot below:
 
 Insert dotplot here!
 
