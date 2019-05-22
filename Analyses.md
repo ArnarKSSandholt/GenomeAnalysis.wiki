@@ -20,7 +20,7 @@ Each of the options mean the following:
  * The stopOnReadQuality flag was set to false since Canu evaluates the quality of the reads to be too low and stops the assembly.  Unfortunately, as there is no other data available, the assembly must be run on despite this.
  * The maxThreads option tells Canu the maximum number of threads it can use.  Each CPU has 2 threads and and 2 CPU's were used for the analysis.
 
-The result of the assembly was a total of 8 contigs, with the largest one being 2577733 bases long.  
+The result of the assembly was a total of 8 contigs, with the largest one being 2577733 bases long.  This is a bit longer than the sequence used by Christel et al in the article, their sequence was 2569357 bases long.  In the next step we will see the main reason for this.
 
 
 ## 2. Assembly quality assessment
@@ -60,25 +60,49 @@ These repeats are fairly long, ~20000 bp.  That means that several genes are lik
 
 !Might want to run Quast again on the edited sequence and show results!
 
-From the dotplot, we can see that there are no more large repeats.  With these changes, the assembly should be ready for the next step of the analysis.
+From the dotplot, we can see that there are no more large repeats.  The length of the contig is now 2546901 bases long, a bit shorter than the 2569357 long contig used in the paper.  EXPLAIN!!!
+  With these changes, the assembly should be ready for the next step of the analysis.
 
 ## 3. Annotation
 
-In this project, we are interested in understanding the mechanisms that allow _L. ferriphilum_ to survive and thrive in the extreme environment that it is found in as well as those behind it's ability to metabolize iron and other metals.  To accomplish this, we want to annotate the genome of _L. ferriphilum_ both structurally and functionally.  This means that we must not only locate both protein coding and RNA coding genes but we must also find the function of the product they can be translated into.  Both of these goals can be achieved using Prokka, a type of annotation software.  
+In this project, we are interested in understanding the mechanisms that allow _L. ferriphilum_ to survive and thrive in the extreme environment that it is found in as well as those behind it's ability to metabolize iron and other metals.  To accomplish this, we want to annotate the genome of _L. ferriphilum_ both structurally and functionally.  This means that we must not only locate both protein coding and RNA coding genes but we must also find the function of the product they can be translated into.  Both of these goals can be achieved using Prokka, a type of annotation software.  The command used to run it is below:
+
+`
+prokka --prefix lferr --force --addgenes --genus Leptospirillum --species ferriphilum --strain DSM_14647 --gram neg --usegenus --proteins Leptospirillum --cpus 0 --rfam lferr_genome_final.fasta
+`
+
+The flags for the command mean the following:
+ * --prefix simply gives the prefix for the names of the output files
+ * --force deletes any files already present in the output directory
+ * --addgenes adds a gene feature for every CDS feature, identifying the gene name where possible
+ * --genus tells Prokka what genus the organism being annotated has
+ * --species tells Prokka the species name
+ * --strain tells Prokka the strain name
+ * --gram either pos or neg indicates if the species is Gram-positive or -negative
+ * --usegenus tells Prokka to use genus specific databases if available
+ * --proteins fasta file of trusted proteins to first annotate from.  Here used identified proteins from other species of _L. ferrophilum_
+ * --cpus give the number of CPU's to use.  0 for as many as are available
+ * --rfam tells Prokka to also search for ncRNA's+
+
+The output from running Prokka was a folder with files of various formats with information on identified genes and their products.  Prokka identified a total of 2588 genes of which 577 were labeled hypothetical proteins, meaning the sequence resembles a protein coding sequence but no function could be identified.  These results are fairly good, even comparing with the annotation from the article where 2541 genes were identified of which 646 were labeled as hypothetical proteins.  The reason for the difference in the number of genes identified is likely that different settings were used for Prokka, perhaps Christel et al did not search for ncRNA's as well.
+
+In order to ensure that the annotation provided by Prokka was accurate, the </br> line
+
+Compare the three annotations (table with interesting genes?)
 
 ## 4. Synteny comparison
 
-
+Talk about the tools used and show the graph from Mizbee
 
 ## 5. RNA read quality assessment
 
-
+Talk about how the reads were assessed and how they were trimmed
 
 ## 6. RNA mapping and counting
 
-
+BWA, Samtools and HTSeq
 
 ## 7. RNA expression analysis
 
-
+R, DESeq2 and plots.  Compare figure from article with the one generated from my data
 
