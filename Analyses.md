@@ -86,11 +86,23 @@ The flags for the command mean the following:
 
 The output from running Prokka was a folder with files of various formats with information on identified genes and their products.  Prokka identified a total of 2588 genes of which 577 were labeled hypothetical proteins, meaning the sequence resembles a protein coding sequence but no function could be identified.  These results are fairly good, even comparing with the annotation from the article where 2541 genes were identified of which 646 were labeled as hypothetical proteins.  The reason for the difference in the number of genes identified is likely that different settings were used for Prokka, perhaps Christel et al did not search for ncRNA's as well.
 
-In order to ensure that the annotation provided by Prokka was accurate, the </br> line
+In order to ensure that the annotation provided by Prokka was accurate, a different annotation software, called EggNOG-mapper, was applied on the genome.  EggNOG does not identify genes in a sequence, rather it takes in a fasta file with identified genes and tries to assign functional annotation to them.  EggNOG was used as an online tool rather than running it locally and it is available at [http://eggnog-mapper.embl.de/](http://eggnog-mapper.embl.de/).  
 
-Compare the three annotations (table with interesting genes?)
+Finally, for later analyses it was necessary to map the new annotation to the annotation carried out by Christel et al but this information can also help in finding the correct function of all the proteins.  To accomplish this, the BLAST+ command line application was used to compare every gene found in the new annotation with each gene from the annotation by Christel et al creating a list of corresponding genes.  This list was then merged with the information from the EggNOG-mapper annotation so that the annotations could be easily compared.
+
+When looking at the annotations list, the results vary greatly between genes.  For most of them, the new annotation agrees with the old one and the EggNOG annotation also agrees in many cases.  However, there are cases where none of them agree with each other and a fairly large number of cases where the EggNOG annotation doesn't agree with the other two.  See the table below for a few examples.
+
+!!!Insert table here!!!
+
+You can also look at the full table [here](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/20190513_annotation_comp/fasta_merge.csv).  
+
+The genes that are most interesting for us are ones that are connected to the special properties of _L. ferriphilum_, mainly the metabolic pathways related to metal metabolism and resistance, low pH resistance, nitrogen and carbon dioxide fixation, creation of a biofilm, motility and other factors.  This specific information can be found in tables S1 to S8, where the annotation information is available for the specific genes Christel et al put into each functional category.  Below are some interesting results from it:
+
+!!!Insert more tables here.  Also put in some interpretation!!!
 
 ## 4. Synteny comparison
+
+A good way of seeing how an organism has evolved differently from a relative is to do a synteny comparison of their genomes.  Here, we will look at a synteny of _L. ferriphilum_ and _Leptospirillum ferrooxidans_, a different species of the same genus which also has a fully sequenced genome.  Satsuma2 was used to do the synteny, producing files with the coordinates of corresponding portions of the two genomes.  
 
 Talk about the tools used and show the graph from Mizbee
 
