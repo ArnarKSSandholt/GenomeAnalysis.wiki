@@ -102,11 +102,15 @@ The genes that are most interesting for us are ones that are connected to the sp
 
 ## 4. Synteny comparison
 
-A good way of seeing how an organism has evolved differently from a relative is to do a synteny comparison of their genomes.  Here, we will look at a synteny of _L. ferriphilum_ and _Leptospirillum ferrooxidans_, a different species of the same genus which also has a fully sequenced genome.  Satsuma2 was used to do the synteny, producing files with the coordinates of corresponding portions of the two genomes.  
+A good way of seeing how an organism has evolved differently from a relative is to do a synteny comparison of their genomes.  Here, we will look at a synteny of _L. ferriphilum_ and _Leptospirillum ferrooxidans_, a different species of the same genus which also has a fully sequenced genome.  Satsuma2 was used to do the synteny, producing files with the coordinates of corresponding portions of the two genomes.  This was then fed into MizBee, a visualization software, resulting in the graph below.
 
-Talk about the tools used and show the graph from Mizbee
+!!!MizBee graph!!!
+
+It is clear that a degree of reorganization has occurred since the separation of these two species but this graph is not very clear on which parts may not map at all between the two.  For this we look at a visualization from Artemis using a blast search between the two genomes.
 
 ## 5. RNA read quality assessment
+
+With the genome analysed, we now have all the information we need to talk about
 
 Talk about how the reads were assessed and how they were trimmed
 
