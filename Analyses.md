@@ -1,5 +1,7 @@
 ## 1. Assembly
 
+!!!Talk about the general purpose of the analysis of the genome!!!
+
 The first step of the analysis was to assemble the reads from the PacBio sequencing data provided by the authors of the L. ferriphilum paper.  The tool chosen to perform this analysis was Canu, one of the relatively few assembly programs that support assembling sequences from only PacBio data.  Canu not only assembles the reads into contigs but also performs a quality assessment and trims the reads of any low quality regions before assembling.  For this reason, no thorough quality assessment was run seperately on the reads before Canu was run.
 
 The following command was used to run Canu:
@@ -19,6 +21,8 @@ Each of the options mean the following:
  * The genome size for _L. ferriphilum_ was already known, so it was set with genomeSize as 2.6 million bases.  
  * The stopOnReadQuality flag was set to false since Canu evaluates the quality of the reads to be too low and stops the assembly.  Unfortunately, as there is no other data available, the assembly must be run on despite this.
  * The maxThreads option tells Canu the maximum number of threads it can use.  Each CPU has 2 threads and and 2 CPU's were used for the analysis.
+
+!!!Need to talk about the quality a bit!!!
 
 The result of the assembly was a total of 8 contigs, with the largest one being 2577733 bases long.  This is a bit longer than the sequence used by Christel et al in the article, their sequence was 2569357 bases long.  In the next step we will see the main reason for this.
 
@@ -104,9 +108,13 @@ The genes that are most interesting for us are ones that are connected to the sp
 
 A good way of seeing how an organism has evolved differently from a relative is to do a synteny comparison of their genomes.  Here, we will look at a synteny of _L. ferriphilum_ and _Leptospirillum ferrooxidans_, a different species of the same genus which also has a fully sequenced genome.  Satsuma2 was used to do the synteny, producing files with the coordinates of corresponding portions of the two genomes.  This was then fed into MizBee, a visualization software, resulting in the graph below.
 
-!!!MizBee graph!!!
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/synteny/mizbee_synteny.png)
 
-It is clear that a degree of reorganization has occurred since the separation of these two species but this graph is not very clear on which parts may not map at all between the two.  For this we look at a visualization from Artemis using a blast search between the two genomes.
+Another type of visualization can be achieved with Artemis, a genome viewer.  By first using BLAST to compare the two genomes and then having Artemis visualize it with both genomes and the comparison file we get the following image:
+
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/synteny/artemis_synteny.png)
+
+Neither of these images is very easy to interpret but it is very clear that a fair bit of shuffling has occurred since these two species split.  It also seems that large chunks of the genome have been inverted (the red lines on picture from Artemis) while other, smaller parts don't map at all.  All in all, this is what one would expect from a synteny of two closely related species.  
 
 ## 5. RNA read quality assessment
 
@@ -114,7 +122,22 @@ With the analysis of the genome we have obtained more information on the systems
 
 The first step of the differential expression analysis is quality checking and trimming the raw RNA reads provided by Christel et al [here](https://fairdomhub.org/investigations/162/snapshots/1).  Trimming was done using Trimmomatic whereas FastQC was used for quality checking.  The trimmed reads were provided and so Trimmomatic was not run during this analysis but the results below show the difference between the read before and after trimming.
 
-Talk about how the reads were assessed and how they were trimmed
+If Trimmomatic had been run  !!!Add an explanation!!!
+
+The trimmed and untrimmed reads were run through FastQC with the following command:
+
+```
+fastqc -o fastqc_output -f fastq -t 4 data/RNA_noTrim/* data/RNA_Trim/*
+```
+
+The output was then collated using MultiQC, a very useful application that allows you to view the output of several quality checking reports in single graphs.  Below, we can see the results from a few of the most important graphs: The sequence suality histogram, showing the average phred score of each base in every read, the adapter content, showing how large a portion of each read was found to be from adapters, and the per sequence GC content, showing the average GC content of reads from each file.  
+
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/quality_assessment/fastqc_output/seq_quality_notrim.png)
+
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/quality_assessment/fastqc_output/seq_quality_trim.png)
+
+These two images show the average phred score, a quality metric, for each base in each read for every file read into FastQC.  The first image shows the read before trimming and the second after trimming.   The quality appears to have been considerably improved, ensuring that no position in any file falls below the cutoff phred score of 28.  
+
 
 ## 6. RNA mapping and counting
 
