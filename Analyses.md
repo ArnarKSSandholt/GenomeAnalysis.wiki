@@ -110,11 +110,15 @@ It is clear that a degree of reorganization has occurred since the separation of
 
 ## 5. RNA read quality assessment
 
-With the genome analysed, we now have all the information we need to talk about
+With the analysis of the genome we have obtained more information on the systems present in _L. ferriphilum_.  However, this information doesn't tell us anything about how exactly these systems are utilized during growth.  In order to understand this, Christel et al set up a growth experiment with cultures grown in a countinous-culture where the electron donor was ferrous iron (Fe<sup>2+</sup>), which _L. ferriphilum_ can oxidize to ferric iron (Fe<sup>3+</sup>), and cultures grown in flasks where the only source of energy was chalcopyrite (CuFeS<sub>2</sub>), a substance _L. ferriphilum_ is known to be able to break down.  A differential expression analysis on these two growth conditions should help to elucidate which genes are important for survival and growth in each condition.  For more information on the specifics of the growth medium, see the [article](https://aem.asm.org/content/84/3/e02091-17#sec-16).
+
+The first step of the differential expression analysis is quality checking and trimming the raw RNA reads provided by Christel et al [here](https://fairdomhub.org/investigations/162/snapshots/1).  Trimming was done using Trimmomatic whereas FastQC was used for quality checking.  The trimmed reads were provided and so Trimmomatic was not run during this analysis but the results below show the difference between the read before and after trimming.
 
 Talk about how the reads were assessed and how they were trimmed
 
 ## 6. RNA mapping and counting
+
+With the reads being of acceptable quality, the next step of the analysis was to map the read to the genome and then count the number of hits on each gene.  
 
 BWA, Samtools and HTSeq
 
