@@ -128,7 +128,7 @@ Neither of these images is very easy to interpret but it is very clear that a fa
 
 ## 5. RNA read quality assessment
 
-With the analysis of the genome we have obtained more information on the systems present in _L. ferriphilum_.  However, this information doesn't tell us anything about how exactly these systems are utilized during growth.  In order to understand this, Christel et al set up a growth experiment with cultures grown in a countinous-culture where the electron donor was ferrous iron (Fe<sup>2+</sup>), which _L. ferriphilum_ can oxidize to ferric iron (Fe<sup>3+</sup>), and cultures grown in flasks where the only source of energy was chalcopyrite (CuFeS<sub>2</sub>), a substance _L. ferriphilum_ is known to be able to break down.  A differential expression analysis on these two growth conditions should help to elucidate which genes are important for survival and growth in each condition.  For more information on the specifics of the growth medium, see the [article](https://aem.asm.org/content/84/3/e02091-17#sec-16).
+With the analysis of the genome we have obtained more information on the systems present in _L. ferriphilum_.  However, this information doesn't tell us anything about how exactly these systems are utilized during growth.  In order to understand this, Christel et al set up a growth experiment with cultures grown in a countinous-culture where the electron donor was ferrous iron (Fe<sup>2+</sup>), which _L. ferriphilum_ can oxidize to ferric iron (Fe<sup>3+</sup>), and cultures grown in flasks where the only source of energy was chalcopyrite (CuFeS<sub>2</sub>), a substance _L. ferriphilum_ is known to be able to break down.  A differential expression analysis on these two growth conditions should help to elucidate which genes are important for survival and growth in each condition.  For more information on the specifics of the growth medium, see the [article](https://aem.asm.org/content/84/3/e02091-17#sec-16).  The reads are short reads sequenced using Illumina technology.
 
 The first step of the differential expression analysis is quality checking and trimming the raw RNA reads provided by Christel et al [here](https://fairdomhub.org/investigations/162/snapshots/1).  Trimming was done using Trimmomatic whereas FastQC was used for quality checking.  The trimmed reads were provided and so Trimmomatic was not run during this analysis but the results below show the difference between the read before and after trimming.
 
@@ -178,15 +178,40 @@ _**Image 11.**  Graph showing the average GC content for in each file of trimmed
 
 The final set of images show the GC content and how it varies in each file.  The expected result is a normal curve, something that a few of the files get close to but others are quite distant from.  This parameter wasn't really improved by the trimming, which does make sense as the largest part of each file had an acceptable quality of read and the parts that were trimmed shouldn't be too biased in either direction.  Therefore, this speaks more of the general quality of the experiment, something that can't be improved with trimming.
 
-While the GC content points to some potential issues with the data, the trimmed reads still fulfill the minimum criteria for continuing with the analysis.  The quality of the reads is acceptable and any adapters have been trimmed away.  The next step, then, is to map the reads back to the genome and count the ones that map to genes.
+While the GC content points to some potential issues with the data, the trimmed reads still fulfill the minimum criteria for continuing with the analysis: The quality of the reads is acceptable and any adapters have been trimmed away.  The next step, then, is mapping and counting.
 
 ## 6. RNA mapping and counting
 
-With the reads being of acceptable quality, the next step of the analysis was to map the read to the genome and then count the number of hits on each gene.  
+With the reads being of acceptable quality, the next step of the analysis is to map the read to the genome and then count the number of hits on each gene.  There are several options for mapping software but the one used here is the Burrows Wheeler Alignment Tool or BWA.  This tool is made for mapping low-divergence sequences against a large reference genome.  It consists of three algorithms with different use cases but the one used here is BWA-MEM, which is specialized for sequences 70bp to 1Mbp in length.  It is generally faster and more accurate than the others and especially better with shorter sequence Illumina reads such as those used here.
 
-BWA, Samtools and HTSeq
+As BWA produces output in large SAM or BAM files, the whole process of mapping and counting was piped together.  Once the reads were mapped, they had to be sorted using Samtools, software that is used to manipulate genomic data in SAM or BAM format.  The output from Samtools was then piped into HTSeq, software that is used to count reads that map to genomic features.  This would then output a file with counts for each gene for each condition and replicate.  There were 10 samples with three from the bioreactor, two from the bioleaching experiment and a technical replicate for each.  Before that, however, BWA required that a reference database be created with the following command:
 
-## 7. RNA expression analysis
+```
+bwa index -p genome_ref_db.fasta lferr.fna
+```
+
+Here, -p simply gives the name of the database to be created.  In this case, the database is simply the assembled _L. ferriphilum_ genome contained in the file lferr.fna.  With that done, each of the trimmed RNA read files had to be run through the pipeline separately.  Here is a sample command:
+
+```
+bwa mem -t 8 genome_ref_db.fasta data/RNA_Trim/ERR2036629_P1.trim.fastq.gz data/RNA_Trim/ERR2036629_P2.trim.fastq.gz  | 
+samtools sort | 
+htseq-count -t CDS -i ID -f bam -s no -r pos - lferr_no_genome.gff > output_2036629.txt
+
+```
+
+The flags mean the following:
+ * -t on the bwa mem tells BWA how many threads it can use
+ * -t on htseq-count tells HTSeq to count sequences that map to features marked as a CDS
+ * -i tells HTSeq the format of the identity identifier
+ * -f gives the input file format
+ * -s no tells it to consider reads that map on the either strand, not just the correct one
+ * -r pos tells HTSeq to expect a BAM file sorted by position
+
+This resulted in 10 files that contained feature identifiers and the number of reads mapped to them as well as some statistics on how many reads were dropped due to quality or ambiguous mapping.  Something peculiar that should be brought up is that the technical replicates had exactly the same number of reads attributed to each feature.  This means that they were exactly the same, with absolutely no variance between them.  This seems suspicious since there ought to be at least a small amount of variance simply by doing two different runs in the sequencer with the same sample.  They were nonetheless used in the expression analysis as nothing in the metadata indicates that there should be any issue with the replicates.
+
+With the reads counted, the next step is to do the differential expression analysis.
+
+## 7. RNA differential expression analysis
 
 R, DESeq2 and plots.  Compare figure from article with the one generated from my data
 
