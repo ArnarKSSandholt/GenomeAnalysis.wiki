@@ -1,5 +1,6 @@
 ## Questions and answers
 
+
 #### Reads quality control:
 - Q: What is the structure of a FASTQ file? 
 
@@ -17,6 +18,7 @@
 
 - A: In the case of the DNA data, it is hard to say but possibly there were issues with how the samples were prepared or perhaps some degree of contamination.  For the RNA data, it seems that primers were responsible for a good part of the low quality portions of the reads.  The observed issues seem to have been taken care of for the most part with trimming and so shouldn't impact the subsequent analyses.  
 
+
 #### Reads preprocessing:
 - Q: How many reads have been discarded after trimming? 
 
@@ -31,7 +33,9 @@
 - A: As can be seen in part of the analysis, the quality of the RNA data is considerably improved.  All filese have every base scoring on average above 28 in Phred score.
 
 - Q: What do the LEADING, TRAILING and SLIDINGWINDOW options do?
+
 - A: These three options allow us to fine tune the allowed quality of bases in different parts of the read.  SLIDING WINDOW takes the average quality of over a user-defined number of bases and compares to a user-defined score.  It slides over the read and cuts where the quality is below the set score.  The LEADING and TRAILING options do the same but only at the start and end of the read, respectively.  However, they check the score of each base separately and cut each base that does not reach the user-defined threshold score until they reach one that does.
+
 
 #### Genome assembly:
 - Q: What information can you get from the plots and reports given by the assembler (if you get any)? 
@@ -40,33 +44,56 @@
 
 - Q: What intermediate steps generate informative output about the assembly? 
 
-- A: The quality checks and trimming give useful information on the quality of the reads used for the assembly.  
+- A: The quality checks and trimming give useful information on the quality of the reads used for the assembly.  Otherwise, there is little information to be had on any intermediate steps from Canu.
 
-- How many contigs do you expect? How many do you obtain? 
-I expect at least two contigs, since the authors of the article saw both a large contig which was the genome and another smaller one which was thought to be a phage.  As such, I should get at least these two.  
+- Q: How many contigs do you expect? How many do you obtain? 
+
+- A: I expect at least two contigs, since the authors of the article saw both a large contig which was the genome and another smaller one which was thought to be a phage.  As such, I should get at least these two.  
 As it turns out, I got 8 contigs in all, though one of them was far larger than the others and was quite clearly the bacterial genome, though that still requires confirmation with quality checks.
-- What is the difference between a ‘contig’ and a ‘unitig’? 
-A contig is simply a set of reads that overlap in such a way that they cover a contiguous length.  A unitig is a contig that is uniquely assemblable from a set of overlapping reads, i.e. it has no alternate ways of being put together.  In the absence of repeats, this means that it is most likely a correct contig.  Therefore, a good assembly would include a large number of unitigs.
-- What is the difference between a ‘contig’ and a ‘scaffold’? 
-Contigs are defined as continuous stretches of sequence.  A scaffold is a set of these that can also include gaps of known or estimated length.  Generally, the goal of an assembly is to build a single scaffold for a whole chromosome.
-- What are the kmers? What kmer(s) should you use? What are the problems and benefits of choosing a small kmer? And a big kmer? 
-Simply put, a k-mer is a subsequence of length k in a sequence.  They are used to build de Bruijn graphs for genome assembly.  The k-mer length used depends on many factors and it can be hard to find the correct one.  A small k-mer requires less computational memory to store a sequence and it increase the chance of overlaps between k-mers which allows for the construction of the de Bruijn graph.  A large k-mer requires more memory but it since there are fewer possibilities, the speed of constructing the de Bruijn graph increases and they help alleviate the problem of small repeat regions since they can cover both a part (or all) of the repeat region as well as adjoining DNA sequences.
-- Some assemblers can include a read-correction step before doing the assembly. What is this step doing? 
-It mostly gets rid of low quality reads and trims reads of low quality regions.  This ensures that the reads that make it into the assembly fulfill the minimum quality standard required to be able to trust the assembly.
-- How different do different assemblers perform for the same data? 
-- Can you see any other letter appart from AGTC in your assembly? If so, what are those?
-No, in my assembly there are only ACGT.  Other possibilities are N, W, S, M, K, R and Y.
 
-Assembly evaluation:
-- What do measures like N50, N90, etc. mean? How can they help you evaluate the quality of your assembly? Which measure is the best to summarize the quality of the assembly (N50, number of ORFs, completeness, total size, longest contig ...) 
-- How does your assembly compare with the reference assembly? What can have caused the differences? 
-- Why do you think your assembly is better/worse than the public one? 
-- When running metaQuast for a metagenome, it may happen that very few contigs map back to the reference genomes. 
-- Is this expected? 
-- Does that mean your assembly is bad? Why?
+- Q: What is the difference between a ‘contig’ and a ‘unitig’? 
 
-Annotation:
-- What types of features are detected by the software? Which ones are more reliable a priori? 
+- A: A contig is simply a set of reads that overlap in such a way that they cover a contiguous length.  A unitig is a contig that is uniquely assemblable from a set of overlapping reads, i.e. it has no alternate ways of being put together.  In the absence of repeats, this means that it is most likely a correct contig.  Therefore, a good assembly would include a large number of unitigs.
+
+- Q: What is the difference between a ‘contig’ and a ‘scaffold’? 
+
+- A: Contigs are defined as continuous stretches of sequence.  A scaffold is a set of these that can also include gaps of known or estimated length.  Generally, the goal of an assembly is to build a single scaffold for a whole chromosome.
+
+- Q: What are the kmers? What kmer(s) should you use? What are the problems and benefits of choosing a small kmer? And a big kmer? 
+
+- A: Simply put, a k-mer is a subsequence of length k in a sequence.  They are used to build de Bruijn graphs for genome assembly.  The k-mer length used depends on many factors and it can be hard to find the correct one.  A small k-mer requires less computational memory to store a sequence and it increase the chance of overlaps between k-mers which allows for the construction of the de Bruijn graph.  A large k-mer requires more memory but it since there are fewer possibilities, the speed of constructing the de Bruijn graph increases and they help alleviate the problem of small repeat regions since they can cover both a part (or all) of the repeat region as well as adjoining DNA sequences.
+
+- Q: Some assemblers can include a read-correction step before doing the assembly. What is this step doing? 
+- A: It mostly gets rid of low quality reads and trims reads of low quality regions.  This ensures that the reads that make it into the assembly fulfill the minimum quality standard required to be able to trust the assembly.
+
+- Q: How different do different assemblers perform for the same data? 
+
+- A: Only Canu was used for assembly during this analysis but according to this [article](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5826002/) there can be considerable variance in the speed of assembly depending on which assembler is used.  It should also be pointed out that an assembler should be picked carefully depending on the type of data used for assembly as well as speed and accuracy needed.
+
+- Q: Can you see any other letter apart from AGTC in your assembly? If so, what are those?
+
+- A: No, in my assembly there are only ACGT.  Other possibilities are N, W, S, M, K, R and Y, but none of these are present.
+
+
+#### Assembly evaluation:
+- Q: What do measures like N50, N90, etc. mean? How can they help you evaluate the quality of your assembly? Which measure is the best to summarize the quality of the assembly (N50, number of ORFs, completeness, total size, longest contig ...) 
+
+- A: Specifically, N50 and N90 are the length of the shortest contig at 50% and 90% of genome length.  That is, if you ordered all assembled contigs by length, this would be the length of the contig that landed at th 50% and 90% marks of the whole length of the genome.  Generally, measures like these are used to try and assess the quality of an assembly.  For N50 and N90, larger numbers are better as a small number of contigs should mean a better assembly.  With regards to which metric is best, there really is no one true answer.  The best way to assess the quality of a _de nove_ assembly is to look at several of the metrics and also compare to closely related species and try to figure out if the results make sense.  If a reference genome is available, then comparing to it by mapping the contigs back to it would be very useful.
+
+- Q: How does your assembly compare with the reference assembly? What can have caused the differences? 
+
+- A: My assembly maps completely to the reference but has a different starting position.  That particular difference is simply due to the genome being circular and therefore there is no correct starting location.  
+
+- Q: Why do you think your assembly is better/worse than the public one?
+
+- A: My assembly seems to be of a similar level of quality, at least there haven't been any issues that point towards the quality being lower.  One point in favour of mine is that a repeat at the end of the sequence has been removed while it still seems to be present in the reference genome.
+
+
+#### Annotation:
+- Q: What types of features are detected by the software? Which ones are more reliable a priori? 
+
+- A: 
+
 - How many features of each kind are detected in your contigs? Do you detect the same number of features than the authors? How do they differ? 
 - Why is more difficult to do the functional annotation in eukaryotic genomes? 
 - How many genes are annotated as ‘hypothetical protein’? Why is that so? How would you tackle that problem? 
