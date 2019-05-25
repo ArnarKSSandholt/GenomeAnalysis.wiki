@@ -6,14 +6,14 @@ The first step of the analysis was to assemble the reads from the PacBio sequenc
 
 The following command was used to run Canu:
 
-`
+```
     canu
     -p lferriphilum -d lferriphilum-mix
     genomeSize=2.6m 
     -pacbio-raw GenomeAnalysis/GenomeAnalysis/data/DNA_data/ERR2028*.fastq.gz 
     stopOnReadQuality=false 
     maxThreads=4
-`
+```
 
 Each of the options mean the following:
  * -p marks the file name prefix of the output files
@@ -45,22 +45,27 @@ The reason for Quast reporting the assembly as a misassembly appears to be that 
 
 ![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/20190405_quality_assessment/gepard_dotplots/dotplot_1contig_lferrart.jpeg)
 
+**_Image 1._** _A dotplot comparing the largest contig from the Canu assembly of the _L. ferriphilum_ genome and the assembled genome from the article by Christel et al.  Notice the repeats at the start and end of the sequence, an inverted one at the start and a normal one at either the start or the end._
+
 While it is clear that the new assembly aligns with the old, we can see one issue here:  There is an inverted repeat present at the start of the assembly and a normal repeat at either the start or end of the assembly, effectively an overlap.  If you look closely, the same can be seen in the reference genome. For a clearer picture of the repeats, see the dotplot below:
 
 ![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/20190405_quality_assessment/gepard_dotplots/dotplot_1contigx2_nocut.jpeg)
 
+**_Image 2._** _A dotplot comparing the largest contig from the assembly to itself.  The repeats are very obvious here._
+
 These repeats are fairly long, ~20000 bp.  That means that several genes are likely to be found on them and this could cause issues for later stages of the analysis, especially RNA mapping due to single reads mapping to many locations.  Therefore, it is important to get rid of these.  To find the exact location of the repeats, the NUCmer function of MUMmer was used.  Then, Samtools was used to cut off the right parts of the sequence.  See the commands below and the final dotplot:
-
-`nucmer -maxmatch -nosimplify lferr_genome.fasta lferr_genome.fasta`
-
-`show-coords -lrcTH out.delta > overlap_coord.out`
-
-`samtools faidx lferr_genome.fasta tig00000001:1-2546901 > lferr_genome_final.fasta`
+```
+nucmer -maxmatch -nosimplify lferr_genome.fasta lferr_genome.fasta
+show-coords -lrcTH out.delta > overlap_coord.out
+samtools faidx lferr_genome.fasta tig00000001:1-2546901 > lferr_genome_final.fasta
+```
 
 !Add results from table!
 
 
 ![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/20190405_quality_assessment/gepard_dotplots/dotplot_final.jpeg)
+
+_**Image 3.** A dotplot of the edited contig against itself.  The large repeats are no longer present though you can still see smaller repeats along the sequence._
 
 !Might want to run Quast again on the edited sequence and show results!
 
@@ -71,9 +76,10 @@ From the dotplot, we can see that there are no more large repeats.  The length o
 
 In this project, we are interested in understanding the mechanisms that allow _L. ferriphilum_ to survive and thrive in the extreme environment that it is found in as well as those behind it's ability to metabolize iron and other metals.  To accomplish this, we want to annotate the genome of _L. ferriphilum_ both structurally and functionally.  This means that we must not only locate both protein coding and RNA coding genes but we must also find the function of the product they can be translated into.  Both of these goals can be achieved using Prokka, a type of annotation software.  The command used to run it is below:
 
-`
-prokka --prefix lferr --force --addgenes --genus Leptospirillum --species ferriphilum --strain DSM_14647 --gram neg --usegenus --proteins Leptospirillum --cpus 0 --rfam lferr_genome_final.fasta
-`
+```
+prokka --prefix lferr --force --addgenes --genus Leptospirillum --species ferriphilum --strain DSM_14647 
+--gram neg --usegenus --proteins Leptospirillum --cpus 0 --rfam lferr_genome_final.fasta
+```
 
 The flags for the command mean the following:
  * --prefix simply gives the prefix for the names of the output files
@@ -110,9 +116,13 @@ A good way of seeing how an organism has evolved differently from a relative is 
 
 ![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/synteny/mizbee_synteny.png)
 
+_**Image 4.**  The MizBee synteny graph._
+
 Another type of visualization can be achieved with Artemis, a genome viewer.  By first using BLAST to compare the two genomes and then having Artemis visualize it with both genomes and the comparison file we get the following image:
 
 ![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/synteny/artemis_synteny.png)
+
+_**Image 5.**  The Artemis synteny graph._
 
 Neither of these images is very easy to interpret but it is very clear that a fair bit of shuffling has occurred since these two species split.  It also seems that large chunks of the genome have been inverted (the red lines on picture from Artemis) while other, smaller parts don't map at all.  All in all, this is what one would expect from a synteny of two closely related species.  
 
@@ -122,7 +132,13 @@ With the analysis of the genome we have obtained more information on the systems
 
 The first step of the differential expression analysis is quality checking and trimming the raw RNA reads provided by Christel et al [here](https://fairdomhub.org/investigations/162/snapshots/1).  Trimming was done using Trimmomatic whereas FastQC was used for quality checking.  The trimmed reads were provided and so Trimmomatic was not run during this analysis but the results below show the difference between the read before and after trimming.
 
-If Trimmomatic had been run  !!!Add an explanation!!!
+If Trimmomatic had been run, the command would have been something along these lines:
+
+```
+java -jar trimmomatic-0.35.jar PE -phred33 input_forward.fq.gz input_reverse.fq.gz output_forward_paired.fq.gz output_forward_unpaired.fq.gz output_reverse_paired.fq.gz output_reverse_unpaired.fq.gz ILLUMINACLIP:TruSeq3-PE.fa:2:30:10 LEADING:3 TRAILING:3 SLIDINGWINDOW:4:15 MINLEN:36
+```
+
+!!!Is this really necessary?  Though I should probably show that I put some thought into this and understand how it works!!!
 
 The trimmed and untrimmed reads were run through FastQC with the following command:
 
@@ -130,14 +146,39 @@ The trimmed and untrimmed reads were run through FastQC with the following comma
 fastqc -o fastqc_output -f fastq -t 4 data/RNA_noTrim/* data/RNA_Trim/*
 ```
 
-The output was then collated using MultiQC, a very useful application that allows you to view the output of several quality checking reports in single graphs.  Below, we can see the results from a few of the most important graphs: The sequence suality histogram, showing the average phred score of each base in every read, the adapter content, showing how large a portion of each read was found to be from adapters, and the per sequence GC content, showing the average GC content of reads from each file.  
+The output was then collated using MultiQC, a very useful application that allows you to view the output of several quality checking reports in single graphs.  Below, we can see the results from a few of the most important graphs: The sequence suality histogram, showing the average phred score of each base in every read, the adapter content, showing how large a portion of each read was found to be from adapters, and the per sequence GC content, showing the average GC content of reads from each file.  For this analysis, only the paired-end trimmed files were considered as those are the ones that would be used for further analysis.
 
 ![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/quality_assessment/fastqc_output/seq_quality_notrim.png)
 
+_**Image 6.**  Graph showing the average phred quality score for each position in the reads from each file containing untrimmed reads.  For most of the files, the score is fairly good but several also fall below the threshold of phred score of 28 and need to be improved._
+
 ![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/quality_assessment/fastqc_output/seq_quality_trim.png)
+
+_**Image 7.**  Graph showing the average phred quality score for each position in the reads from each file containing trimmed paired-end reads._
 
 These two images show the average phred score, a quality metric, for each base in each read for every file read into FastQC.  The first image shows the read before trimming and the second after trimming.   The quality appears to have been considerably improved, ensuring that no position in any file falls below the cutoff phred score of 28.  
 
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/quality_assessment/fastqc_output/seq_adapter_content_notrim.png)
+
+_**Image 8.**  Graph showing the adapter content for the untrimmed files.  Clearly, there is a significant amount of adapters present that need to be trimmed away._
+
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/quality_assessment/fastqc_output/seq_adapter_content_trim.png)
+
+_**Image 9.**  Graph showing the adapter content for the trimmed files.  With the trimming, the adapters have been almost completely removed._
+
+The images above show that there was a fair amount of adapters present in the raw read that needed to be removed.  Trimmomatic almost completely removed them, considerably improving the quality of the reads.  It does seem that there is some small amount still present but it shouldn't affect the analysis too heavily.
+
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/quality_assessment/fastqc_output/seq_GC_content_notrim.png)
+
+_**Image 10.**  Graph showing the average GC content for in each file of untrimmed reads._  
+
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/quality_assessment/fastqc_output/seq_GC_content_trim.png)
+
+_**Image 11.**  Graph showing the average GC content for in each file of trimmed reads._ 
+
+The final set of images show the GC content and how it varies in each file.  The expected result is a normal curve, something that a few of the files get close to but others are quite distant from.  This parameter wasn't really improved by the trimming, which does make sense as the largest part of each file had an acceptable quality of read and the parts that were trimmed shouldn't be too biased in either direction.  Therefore, this speaks more of the general quality of the experiment, something that can't be improved with trimming.
+
+While the GC content points to some potential issues with the data, the trimmed reads still fulfill the minimum criteria for continuing with the analysis.  The quality of the reads is acceptable and any adapters have been trimmed away.  The next step, then, is to map the reads back to the genome and count the ones that map to genes.
 
 ## 6. RNA mapping and counting
 
