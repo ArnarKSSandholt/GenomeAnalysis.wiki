@@ -126,7 +126,7 @@ As it turns out, I got 8 contigs in all, though one of them was far larger than 
 
 - Q: How important is the number of threads when you blast against a database, or against a particular sequence?
 
-- A: 
+- A: A higher number of threads allows BLAST to work more quickly, processing the 
 
 
 Mapping:
