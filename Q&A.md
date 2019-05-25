@@ -126,11 +126,14 @@ As it turns out, I got 8 contigs in all, though one of them was far larger than 
 
 - Q: How important is the number of threads when you blast against a database, or against a particular sequence?
 
-- A: A higher number of threads allows BLAST to work more quickly, processing the 
+- A: A higher number of threads allows BLAST to work more quickly, processing the !!!!!!
 
 
-Mapping:
-- What percentage of your reads map back to your contigs? Why do you think that is? 
+#### Mapping:
+- Q: What percentage of your reads map back to your contigs? Why do you think that is? 
+
+- A: 
+
 - What potential issues can cause mRNA reads not to map properly to gene in the chromosome? Do you expect this to differ between prokaryotic and eukaryotic projects? 
 - What percentage of reads map to genes? 
 - How many reads do not map to genes? What does that mean? How does that relate to the type of sequencing data you are mapping? 
