@@ -92,19 +92,42 @@ As it turns out, I got 8 contigs in all, though one of them was far larger than 
 #### Annotation:
 - Q: What types of features are detected by the software? Which ones are more reliable a priori? 
 
+- A: Prokka is the tool used in this analysis to annotate structural features, though it also annotates with regards to functionality.  It identifies structural features such as protein coding genes (CDS), rRNA and tRNA genes and signal peptides for secretory pathways.  The most reliable ones are likely to be the rRNA features as these are highly conserved sequences.  As this is a bacteria, the rest of the features should be fairly reliable too.
+
+- Q: How many features of each kind are detected in your contigs? Do you detect the same number of features than the authors? How do they differ? 
+
+- A: There are 2525 CDS, 48 tRNA, 6 rRNA and 111 signal peptide features (though the signal peptides are a subset of CDS features).  The authors have different numbers with 2486 CDS and 277 signal peptides but the same number of tRNA and rRNA features.
+
+- Q: Why is more difficult to do the functional annotation in eukaryotic genomes? 
+
+- A: Functional annotation faces several challenges in eukaryotes that are not present in prokaryotes.  Eukaryotic genes have exons and introns that allow for multiple different ways of splicing a gene together to create a functional protein.  These proteins can have different roles that all need to be identified to properly annotate the gene functionally.
+
+- Q: How many genes are annotated as ‘hypothetical protein’? Why is that so? How would you tackle that problem? 
+
+- A: 577 proteins are annotated as hypothetical proteins by Prokka.  This is because Prokka is unable to find any sufficiently similar gene with a known function to be able to find a potential function for it.  A part of the reason why so many of them are present in the _L. ferriphilum_ genome is that the species is relatively obscure and there might not be many closely related species that have a well annotated genome to compare to.  One way of tackling this problem is to use _de novo_ methods to annotate the genes and see if these give any better results.  Another would be to try a different annotation sofware that uses larger databases and see if it gives a better result.
+
+- Q: How can you evaluate the quality of the obtained functional annotation? 
+
+- A: This is difficult to do in any sort of automated fashion, though there are tools that try to do just that.  To be able to ensure good quality, the annotation requires manual annotation where each gene would be exhaustively compared with others and, if necessary, experimentally validated.  What can at least be done is to use different annotation software to check the results and see if there is agreement.
+
+
+#### Homology search:
+- Q: How relevant is the output format that you choose? 
+
+- A: There are several different output formats offered by BLAST+, for my analysis I used the tabular and XML formats as these were required by different software to parse.  The XML format is especially easy for programs to parse and is, for example, the only BLAST output format supported by BioPython.  As such, it is probably the most relevant one as it is easy to put into pipelines.
+
+- Q: How do the resulting hits vary when you change the minimum e-value?
+
+- A: As the only BLAST searches I executed were against the reference genome and against a closely related species, the e-value cutoff was not a major concern.  However, generally a minimum e-value is used to reduce the number of results that are included in the output file of BLAST.  Results that are unlikely to be correct are excluded.
+ 
+- Q: How is the alignment score calculated? 
+
+- A: The alignment score is calculated as the sum of substitution and gap scores.  Substitution scores are given by a table, such as the BLOSUM or PAM tables, and give points depending on how "close" the given amino acid or nucleotide is to it's counterpart in the other sequence.  The gap score is the sum of a gap opening penalty (G) and the gap extension penalty (L), typically set to high G and low L.  The best alignment is the one with the lowest score, though this does not necessarily mean that the highest scoring sequence is truly the most related.
+
+- Q: How important is the number of threads when you blast against a database, or against a particular sequence?
+
 - A: 
 
-- How many features of each kind are detected in your contigs? Do you detect the same number of features than the authors? How do they differ? 
-- Why is more difficult to do the functional annotation in eukaryotic genomes? 
-- How many genes are annotated as ‘hypothetical protein’? Why is that so? How would you tackle that problem? 
-- How can you evaluate the quality of the obtained functional annotation? 
-- How comparable are the results obtained from two different structural annotation softwares?
-
-Homology search:
-- How relevant is the output format that you choose? 
-- How do the resulting hits vary when you change the minimum e-value? 
-- How is the alignment score calculated? 
-- How important is the number of threads when you blast against a database, or against a particular sequence?
 
 Mapping:
 - What percentage of your reads map back to your contigs? Why do you think that is? 
@@ -120,11 +143,10 @@ Post-mapping analysis:
 - How many SNPs and INDELs do you get? 
 - How is the quality of the of those variants? 
 - What is the difference between the variant quality, the mapping quality and the fastq quality? 
-- How are these variantes distributed along the genome?
+- How are these variants distributed along the genome?
 
 Read counting:
 - What is the distribution of the counts per gene? Are most genes expressed? How many counts would indicate that a gene is expressed? 
-- In the metagenomics project, the data doesn’t offer enough statistical power for a differential expression analysis. Why not? What can you still tell from the data only from the read counts?
 
 Expression analyses:
 - If your expression results differ from those in the published article, why could it be? 
@@ -133,4 +155,3 @@ Expression analyses:
 - What is the q-value and how does it differ from the p-value? Which one should you use to determine if the result is statistically significant? 
 - Do you need any normalization step? What would you normalize against? Does DESeq do it? 
 - What would you do to increase the statistical power of your expression analysis? 
-- In the metagenomics project, the data doesn’t offer enough statistical power for a differential expression analysis. Why not? What can you still tell from the data?
