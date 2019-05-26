@@ -275,7 +275,9 @@ _**Image 14.**  Log2 fold change expression according to category for data witho
 
 _**Image 15.**  Log2 fold change expression according to category from the article.  This plot shows data for both RNA and protein differential expression but only the RNA part was replicated in this analysis._
 
+The plots show that the results from this analysis are quite similar to those from the article though there are a few exceptions, for example the oxidative stress response shows two significantly expressed genes in this analysis that are not present in the plot from the article.  This suggests that either the mapping of genes between the genomes was not entirely correct or there are some genes that were present in the article tables that were not used for the final analysis.  Regardless, the main results are similar.  Most genes that are significantly differentially expressed between the two states are not highly expressed.  The biggest differences seem to be in metal resistance and motility, where expression was much higher for the bacteria from the bioleaching flasks.  It does seem reasonable that the genes in the metal resistance pathway are highly expressed given the presence of copper in the bioleaching solution as chalcopyrite was broken down.
+
+This was the final step of the analysis.  For interpretation of the results, see the discussion section.
 
 
-R, DESeq2 and plots.  Compare figure from article with the one generated from my data
 
