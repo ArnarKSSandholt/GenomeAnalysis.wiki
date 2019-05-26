@@ -1,6 +1,6 @@
 ## 1. Assembly
 
-!!!Talk about the general purpose of the analysis of the genome!!!
+In order to understand the mechanisms behind the interesting metabolic abilities of _L. ferriphilum_, it's genome needs to be analysed.  The analysis here will start with the same data that Christel et al began with in the paper and attempt to replicate their results.  This means starting with the assembly of the sequenced reads and annotating the genome bot structurally and functionally.  The results can than be interpreted by looking at the known capabilities of _L. ferriphilum_ and attempt to explain them with the results as well as possibly finding unknown capabilities.
 
 The first step of the analysis was to assemble the reads from the PacBio sequencing data provided by the authors of the L. ferriphilum paper.  The tool chosen to perform this analysis was Canu, one of the relatively few assembly programs that support assembling sequences from only PacBio data.  Canu not only assembles the reads into contigs but also performs a quality assessment and trims the reads of any low quality regions before assembling.  For this reason, no thorough quality assessment was run seperately on the reads before Canu was run.
 
@@ -19,12 +19,12 @@ Each of the options mean the following:
  * -p marks the file name prefix of the output files
  * -d marks the name of the directory that the output files will be placed in  
  * The genome size for _L. ferriphilum_ was already known, so it was set with genomeSize as 2.6 million bases.  
- * The stopOnReadQuality flag was set to false since Canu evaluates the quality of the reads to be too low and stops the assembly.  Unfortunately, as there is no other data available, the assembly must be run on despite this.
+ * The stopOnReadQuality flag was set to false since Canu evaluates the quality of the reads to be too low and stops the assembly.  As there is no other data available, the assembly must be run on despite this.
  * The maxThreads option tells Canu the maximum number of threads it can use.  Each CPU has 2 threads and and 2 CPU's were used for the analysis.
 
-!!!Need to talk about the quality a bit!!!
+The quality checks that Canu runs on the data show that most of the sequenced reads, around 95% of them, are of too low quality and must be thrown out.  However, this is only ~2% of the bases that the entire set of reads covers, so this is likely not an issue.  Most of the remaining read then had to be trimmed to some extent but this is also to be expected given the likely presence of primers and possibly contaminants in the data.  This does show, however, that quality control steps are vital before going ahead with the assembly.
 
-The result of the assembly was a total of 8 contigs, with the largest one being 2577733 bases long.  This is a bit longer than the sequence used by Christel et al in the article, their sequence was 2569357 bases long.  In the next step we will see the main reason for this.
+The result of the assembly was a total of 8 contigs, with the largest one being 2577733 bases long.  This is a bit longer than the sequence used by Christel et al in the article, their sequence was 2569357 bases long.  This was then assessed in the next step of the analysis.
 
 
 ## 2. Assembly quality assessment
@@ -33,9 +33,9 @@ With the contigs assembled, there was now a need to assess the quality of the as
 
 The following command was used to run Quast:
 
-`
-/sw/bioinfo/quast/4.5.4/rackham/bin/quast.py lferriphilum.contigs.fasta -R OBMB01.fasta -t 4
-`
+```
+quast.py lferriphilum.contigs.fasta -R OBMB01.fasta -t 4
+```
 
 Here, only two flags were used.  -R indicates the reference genome while -t indicates the number of threads used.
 
@@ -43,34 +43,39 @@ The result from Quast was that the entire length of the largest contig could be 
 
 The reason for Quast reporting the assembly as a misassembly appears to be that the arbitrary starting point on the circular genome of _L. ferriphilum_ was different in the new assembly compared to the reference.  The alignment can be seen in the dotplot below, generated using Gepard:
 
-![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/20190405_quality_assessment/gepard_dotplots/dotplot_1contig_lferrart.jpeg)
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/quality_assessment/gepard_dotplots/dotplot_1contig_lferrart.jpeg)
 
 **_Image 1._** _A dotplot comparing the largest contig from the Canu assembly of the _L. ferriphilum_ genome and the assembled genome from the article by Christel et al.  Notice the repeats at the start and end of the sequence, an inverted one at the start and a normal one at either the start or the end._
 
-While it is clear that the new assembly aligns with the old, we can see one issue here:  There is an inverted repeat present at the start of the assembly and a normal repeat at either the start or end of the assembly, effectively an overlap.  If you look closely, the same can be seen in the reference genome. For a clearer picture of the repeats, see the dotplot below:
+While it is clear that the new assembly aligns with the old, there is one issue here:  There is an inverted repeat present at the start of the assembly and a normal repeat at either the start or end of the assembly, effectively an overlap.  If you look closely, the same can be seen in the reference genome. For a clearer picture of the repeats, see the dotplot below:
 
-![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/20190405_quality_assessment/gepard_dotplots/dotplot_1contigx2_nocut.jpeg)
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/quality_assessment/gepard_dotplots/dotplot_1contigx2_nocut.jpeg)
 
 **_Image 2._** _A dotplot comparing the largest contig from the assembly to itself.  The repeats are very obvious here._
 
 These repeats are fairly long, ~20000 bp.  That means that several genes are likely to be found on them and this could cause issues for later stages of the analysis, especially RNA mapping due to single reads mapping to many locations.  Therefore, it is important to get rid of these.  To find the exact location of the repeats, the NUCmer function of MUMmer was used.  Then, Samtools was used to cut off the right parts of the sequence.  See the commands below and the final dotplot:
+
 ```
 nucmer -maxmatch -nosimplify lferr_genome.fasta lferr_genome.fasta
+
 show-coords -lrcTH out.delta > overlap_coord.out
+
 samtools faidx lferr_genome.fasta tig00000001:1-2546901 > lferr_genome_final.fasta
 ```
 
-!Add results from table!
+_**Table 1.**  The relevant parts of the table that NUCmer outputs.  The sequence maps to itself, both as an inverted repeat at the start and as a repeat at the start and end.
 
+| Start 1 | End 1 | Start 2 | End 2 | Length of match 1 | Length of match 2| Percentage match |
+|-------------|-----------|-------------|-----------|-----------------------|----------------------|------------------|
+|1 | 24038 | 24038 | 1 | 24038 | 24038 | 99.25 |
+|1 | 11992 | 2570922 | 2558892 | 11992 | 12031 |  99.50 |
+|12034 | 30855 | 2558892 | 2577733 | 18822 | 18842 | 99.78 |
 
-![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/20190405_quality_assessment/gepard_dotplots/dotplot_final.jpeg)
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/quality_assessment/gepard_dotplots/dotplot_final.jpeg)
 
-_**Image 3.** A dotplot of the edited contig against itself.  The large repeats are no longer present though you can still see smaller repeats along the sequence._
+_**Image 3.** A dotplot of the edited contig against itself.  The large repeats are no longer present though there are still smaller repeats along the sequence._
 
-!Might want to run Quast again on the edited sequence and show results!
-
-From the dotplot, we can see that there are no more large repeats.  The length of the contig is now 2546901 bases long, a bit shorter than the 2569357 long contig used in the paper.  EXPLAIN!!!
-  With these changes, the assembly should be ready for the next step of the analysis.
+From the dotplot, it is clear that the repeats at the start and end are gone.  However, a fairly large repeat still remains in the sequence though this one is in the middle and is hard to get rid of.  It may also be biologically relevant and therefore will remain.  The length of the edited contig is 2546901 bases, a bit shorter than the 2569357 base long contig used in the paper.  That one still has a large repeat remaining at the beginning and end of the seuqence which may expain this result.  Running Quast on the edited result did not change the the it much.  Quast still considers it a misassembly due to the mismatch in starting locations and the sequences still align perfectly with the reference.  However, the quality of the sequence should be better after the editing and it should help in mapping RNA reads later in the analysis.
 
 ## 3. Annotation
 
@@ -102,13 +107,21 @@ Finally, for later analyses it was necessary to map the new annotation to the an
 
 When looking at the annotations list, the results vary greatly between genes.  For most of them, the new annotation agrees with the old one and the EggNOG annotation also agrees in many cases.  However, there are cases where none of them agree with each other and a fairly large number of cases where the EggNOG annotation doesn't agree with the other two.  See the table below for a few examples.
 
-!!!Insert table here!!!
+_**Table 2.**  A few example of annotations from Prokka, the article (also Prokka) and EggNOG.  The full table has some more information such as KEGG IDs.
 
-You can also look at the full table [here](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/20190513_annotation_comp/fasta_merge.csv).  
+| Prokka ID | Prokka annotation | Article ID | Article annotation | EggNOG annotation |
+|-------------|-----------|-------------|-----------|--------|
+| BDKBJLID_00005 | chloride channel protein | EriC | LFTS_01722 | chloride channel protein, CIC family | chloride channel |
+| BDKBJLID_00079 | putative IstB-like ATP-binding protein | LFTS_01792 | hypothetical protein | ISPsy14, transposition helper protein |
+| BDKBJLID_02258 | phosphoglucomutase, alpha-D-glucose phosphate-specific | LFTS_01394 | phosphoglucomutase | Phosphoglucomutase/phosphomannomutase, C-terminal domain |
 
-The genes that are most interesting for us are ones that are connected to the special properties of _L. ferriphilum_, mainly the metabolic pathways related to metal resistance, low pH resistance, nitrogen and carbon dioxide fixation, creation of a biofilm, motility and other factors.  This specific information can be found in tables S1 to S8, where the annotation information is available for the specific genes Christel et al put into each functional category.  Below are some interesting results from it:
+You can also look at the full table [here](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/annotation_comparison/fasta_merge.csv).  
 
-!!!Insert more tables here.  Also put in some interpretation!!!
+The genes that are most interesting here are ones that are connected to the special properties of _L. ferriphilum_, mainly the metabolic pathways related to metal resistance, low pH resistance, nitrogen and carbon dioxide fixation, creation of a biofilm, motility and other factors.  This specific information can be found in tables S1 to S8, where the annotation information is available for the specific genes Christel et al put into each functional category.  These tables were extracted and the genes from the new annotation were paired with their counterparts using the information in the annotation table.  This information could then be used in later analyses.
+
+Finally, the KEGG IDs that EggNOG gives can be used to highlight reactions that occur in _L. ferriphilum_ on KEGG's pathway maps.  This is mostly for interpretation of the data and as such is left to the discussion section.
+
+!!!Think about whether the metabolic pathway stuff should be here!!!
 
 ## 4. Synteny comparison
 
@@ -217,11 +230,29 @@ A differential expression analysis is used to figure out the difference in gene 
 
 The first step of the analysis was to take the lists from HTSeq and putting them into a single table.  As there were technical replicates, these needed to be included in the analysis.  However, as mentioned in part 5, they were a bit suspicious, so the analysis was done in two ways: First by summing the reads counts from replicates of the same analysis and then by throwing out the replicate.  The former gives more significant results and should be fine if the replicate is correct.  The second is more certain, however.  Below is the head of the resulting table for the summed replicates:
 
-!!!Insert table!!!
+_**Table 3.**  The head of the count table with collapsed replicates.  The other one is the same but with half the number of reads in each cell._
+
+| gene_id | reactor1 | reactor2 | leaching1 | leaching2 | reactor3 |
+|---------|----------|----------|-----------|-----------|----------|
+| BDKBJLID_00001 | 410 | 312 | 3154 | 2622 | 366 |
+| BDKBJLID_00002 | 610 | 332 | 3274 | 2478 | 424 |
+| BDKBJLID_00003 | 60 | 36 | 822 | 972 | 50 |
+| BDKBJLID_00004 | 210 | 132 | 1676 | 1194 | 168 |
+| BDKBJLID_00005 | 176 | 86 | 686 | 712 | 122 |
+
 
 Another table that was needed for the analysis was one that gives DESeq2 information on which column corresponds to which condition.  This was a simple table that can be seen below:
 
-!!!Insert table!!!
+_**Table 4.** The condition table.  Here, DESeq2 is told which condition each column corresponds to and whether the reads used were paired-end or single (though only paired-end were used, making it a bit superfluous)._
+
+|         | condition | type |
+|---------|-----------|------|
+| reactor1 | bioreactor | Paired_end |
+| reactor2 | bioreactor | Paired_end |
+| leaching1 | Mineral_leaching | Paired_end |
+| leaching2 | Mineral_leaching | Paired_end |
+| reactor3 | bioreactor | Paired_end |
+
 
 The following R code was used to perform the analysis:
 
