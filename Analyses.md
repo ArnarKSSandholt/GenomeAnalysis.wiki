@@ -106,7 +106,7 @@ When looking at the annotations list, the results vary greatly between genes.  F
 
 You can also look at the full table [here](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/20190513_annotation_comp/fasta_merge.csv).  
 
-The genes that are most interesting for us are ones that are connected to the special properties of _L. ferriphilum_, mainly the metabolic pathways related to metal metabolism and resistance, low pH resistance, nitrogen and carbon dioxide fixation, creation of a biofilm, motility and other factors.  This specific information can be found in tables S1 to S8, where the annotation information is available for the specific genes Christel et al put into each functional category.  Below are some interesting results from it:
+The genes that are most interesting for us are ones that are connected to the special properties of _L. ferriphilum_, mainly the metabolic pathways related to metal resistance, low pH resistance, nitrogen and carbon dioxide fixation, creation of a biofilm, motility and other factors.  This specific information can be found in tables S1 to S8, where the annotation information is available for the specific genes Christel et al put into each functional category.  Below are some interesting results from it:
 
 !!!Insert more tables here.  Also put in some interpretation!!!
 
@@ -212,6 +212,70 @@ This resulted in 10 files that contained feature identifiers and the number of r
 With the reads counted, the next step is to do the differential expression analysis.
 
 ## 7. RNA differential expression analysis
+
+A differential expression analysis is used to figure out the difference in gene expression between two or more states.  In this analysis, there are two states: _L. ferriphilum_ growing in a continuous culture with iron supplements and in flasks containing chalcopyrite.  The point of a differential expression analysis is to find which genes are significantly differentially expressed between the states and the degree of the difference.  Several different tools and packages have been developed for this type of analysis, such as edgeR and Limma, but for this analysis the DESeq2 R package is used.  R is a programming language that is widely used for statistics and making graphs and DESeq2 is a fairly easy-to-use package for differential expression analysis.
+
+The first step of the analysis was to take the lists from HTSeq and putting them into a single table.  As there were technical replicates, these needed to be included in the analysis.  However, as mentioned in part 5, they were a bit suspicious, so the analysis was done in two ways: First by summing the reads counts from replicates of the same analysis and then by throwing out the replicate.  The former gives more significant results and should be fine if the replicate is correct.  The second is more certain, however.  Below is the head of the resulting table for the summed replicates:
+
+!!!Insert table!!!
+
+Another table that was needed for the analysis was one that gives DESeq2 information on which column corresponds to which condition.  This was a simple table that can be seen below:
+
+!!!Insert table!!!
+
+The following R code was used to perform the analysis:
+
+```
+dds <- DESeqDataSetFromMatrix(countData = cts,
+                               colData = coldata,
+                               design = ~ condition)
+
+dds <- DESeq(dds)
+res <- results(dds, contrast = c("condition", "bioreactor", "Mineral_leaching"))
+```
+
+Here, cts corresponds to the table of counts and coldata to the table of conditions.  dds is an object created from this data that the differential expression analysis is carried out on and res holds the resulting data.  Below, we can see a summary of the data from both versions of the analysis, first with collapsed replicates and then without replicates:
+
+```
+out of 2521 with nonzero total read count
+adjusted p-value < 0.1
+LFC > 0 (up)       : 408, 16%
+LFC < 0 (down)     : 405, 16%
+outliers [1]       : 0, 0%
+low counts [2]     : 0, 0%
+(mean count < 0)
+
+
+out of 2521 with nonzero total read count
+adjusted p-value < 0.1
+LFC > 0 (up)       : 383, 15%
+LFC < 0 (down)     : 378, 15%
+outliers [1]       : 0, 0%
+low counts [2]     : 98, 3.9%
+(mean count < 9)
+```
+
+Clearly, there are more significant hits when the replicates are collapsed but the difference is not very large.  A fair number of genes are found to be differentially expressed, ~800 genes, which makes up around a third of the annotated genes in the _L. ferriphilum_ genome.  Next, a PCA analysis was done to see if the biological replicates from the two states grouped together.
+
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/differential_expression/pca_plot.jpeg)
+
+_**Image 12.**  A PCA plot of the data.  The two different states form very clear groups along PC1, showing that they do indeed differ._
+
+On the plot, it is clear that the sample from the two states differ greatly, as they split clearly along PC1 which covers 86% of the variance.  This suggests that _L. ferriphilum_ does indeed exhibit different behaviour in these two states with regards to gene expression.  The next step is to check if there is differential expression in the metabolic systems of interest in this analysis.  Tables S1-S8 from the article have information on which genes belong to these systems and so the information was used to find the corresponding genes in the new annotation.  This information was then used to plot the log2 fold change for each gene in each category.  This allows a comparison with a similar plot from the article.  
+
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/differential_expression/RNA_expr_plot.jpeg)
+
+_**Image 13.**  Log2 fold change expression according to category for collapsed replicate data.  This plot and the following are jiggled for visual clarity, the horizontal position of data points is only relevant to categories._
+
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/differential_expression/RNA_expr_plot_norepl.jpeg)
+
+_**Image 14.**  Log2 fold change expression according to category for data without technical replicate._
+
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/differential_expression/RNA_expr_plot_norepl.jpeg)
+
+_**Image 15.**  Log2 fold change expression according to category from the article.  This plot shows data for both RNA and protein differential expression but only the RNA part was replicated in this analysis._
+
+
 
 R, DESeq2 and plots.  Compare figure from article with the one generated from my data
 
