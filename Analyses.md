@@ -148,10 +148,10 @@ The first step of the differential expression analysis is quality checking and t
 If Trimmomatic had been run, the command would have been something along these lines:
 
 ```
-java -jar trimmomatic-0.35.jar PE -phred33 input_forward.fq.gz input_reverse.fq.gz output_forward_paired.fq.gz output_forward_unpaired.fq.gz output_reverse_paired.fq.gz output_reverse_unpaired.fq.gz ILLUMINACLIP:TruSeq3-PE.fa:2:30:10 LEADING:3 TRAILING:3 SLIDINGWINDOW:4:15 MINLEN:36
+java -jar trimmomatic-0.35.jar PE -phred33 ERR2036629_1.fastq.gz ERR2036629_2.fastq.gz ERR2036629_P1.trim.fastq.gz ERR2036629_S1.trim.fastq.gz ERR2036629_P2.trim.fastq.gz ERR2036629_S2.trim.fastq.gz ADAPTER_TYPE LEADING:3 TRAILING:3 SLIDINGWINDOW:4:15 MINLEN:36
 ```
 
-!!!Is this really necessary?  Though I should probably show that I put some thought into this and understand how it works!!!
+This would trim away adapters and leading and trailing bases below a Phred score of 3 (this threshold would probably be set considerably higher, around 28).  It would also trim if it found any set of 4 bases with a Phred score below 15 (this threshold would also be set closer to 28) and throw away any reads with a length under 36 after trimming.  This would then have to be run for all 10 RNA sequencing runs.
 
 The trimmed and untrimmed reads were run through FastQC with the following command:
 
