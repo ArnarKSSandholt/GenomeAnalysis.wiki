@@ -132,28 +132,43 @@ As it turns out, I got 8 contigs in all, though one of them was far larger than 
 #### Mapping:
 - Q: What percentage of your reads map back to your contigs? Why do you think that is? 
 
-- A: 
+- A: It depends on whether it was the bioleaching or the bioreactor samples.  For the former, around 90% of them mapped, while for the latter, around 90% didn't.  It's hard to tell why there is such a large difference but maybe there was some sort of contamination for the bioreactor samples.  As these are RNA reads from a prokaryote, they really should mostly map on to the genome.
 
-- What potential issues can cause mRNA reads not to map properly to gene in the chromosome? Do you expect this to differ between prokaryotic and eukaryotic projects? 
-- What percentage of reads map to genes? 
-- How many reads do not map to genes? What does that mean? How does that relate to the type of sequencing data you are mapping? 
-- What do you interpret from your reads coverage differences across the genome? 
-- Do you see big differences between replicates?
+- Q: What potential issues can cause mRNA reads not to map properly to gene in the chromosome? Do you expect this to differ between prokaryotic and eukaryotic projects? 
 
-Post-mapping analysis:
-- What is the structure of a SAM file, and how does it relate to a BAM file? 
-- What is the structure of vcf and bcf files? 
-- How many SNPs and INDELs do you get? 
-- How is the quality of the of those variants? 
-- What is the difference between the variant quality, the mapping quality and the fastq quality? 
-- How are these variants distributed along the genome?
+- A: Any sort of gap in the gene would cause difficulty as the read would map to two different places in the genom.  Another issue would be if there is a repeat and the read maps to two different places for that reason.  There should definitely be a difference in this between eukaryotes and prokaryotes.  Since prokaryotes don't usually have introns in their genes, most reads should map to their genome unless repeats are an issue.  
+
+- Q: What percentage of reads map to genes? 
+
+- A: Ageain, this differs between the two sample types.  For the bioleaching ones, it's around 70%, while for the bioreactor, it's less than 10%.
+
+- Q: How many reads do not map to genes? What does that mean? How does that relate to the type of sequencing data you are mapping? 
+
+- A: Around 7-8000000 for the bioreactor samples but 1.6-2 million for the bioleaching ones.  As the data here is RNA reads, most reads should map to genes and for the bioleaching data, this is true.  
+
+- Q: What do you interpret from your reads coverage differences across the genome? 
+
+- A: That most reads belong to genes and that these genes are not all expressed at the same level at the particular time in which the sample was taken.
+
+- Q: Do you see big differences between replicates?
+
+- A: There is some variance between the biological replicates but they are around the same order of magnitude.  The technical replicates, on the other hand, are exactly the same in every way.  This does seem a little strange as there should be some minor variance between samples.
+
+#### Post-mapping analysis:
+- Q: What is the structure of a SAM file, and how does it relate to a BAM file? 
+
+- A: A SAM file has, for each read in it, a header with the name of the read, the name of the reference and the position of the read on the reference sequence.  It also includes some other information in the header about the quality of the mapping and where the next read maps.  Finally, it includes the sequence of the read and a quality score for each base.  A BAM file is simply a compressed, binary version of a SAM file.  It includes all the same information but is considerably smaller and can't be read by a normal text editor.
 
 Read counting:
-- What is the distribution of the counts per gene? Are most genes expressed? How many counts would indicate that a gene is expressed? 
+- Q: What is the distribution of the counts per gene? Are most genes expressed? How many counts would indicate that a gene is expressed? 
+
+- A: The counts vary considerably, from 0 to over 100000 reads per gene.  Almost all genes are expressed to some degree, though a large number of genes in the bioreactor samples have less than 10 reads counted.  A simple threshold for expression is 10 reads but this really depends on what the general read counts are for the sample and what you are looking for.  If the goal is to find a gene with very low expression, a few reads might be all that is available.
 
 Expression analyses:
-- If your expression results differ from those in the published article, why could it be? 
-- How do the different samples and replicates cluster together? 
+- Q: How do the different samples and replicates cluster together? 
+
+- A: According to the PCA plot that can be seen in part 7 of the analysis, the biological replicates for each state cluster very well together.  The technical replicates are identical and as such, would represent the same points.
+
 - What effect and implications has the p-value selection in the expression results? 
 - What is the q-value and how does it differ from the p-value? Which one should you use to determine if the result is statistically significant? 
 - Do you need any normalization step? What would you normalize against? Does DESeq do it? 
