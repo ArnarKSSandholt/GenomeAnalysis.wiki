@@ -63,7 +63,7 @@ show-coords -lrcTH out.delta > overlap_coord.out
 samtools faidx lferr_genome.fasta tig00000001:1-2546901 > lferr_genome_final.fasta
 ```
 
-_**Table 1.**  The relevant parts of the table that NUCmer outputs.  The sequence maps to itself, both as an inverted repeat at the start and as a repeat at the start and end.
+_**Table 1.**  The relevant parts of the table that NUCmer outputs.  The sequence maps to itself, both as an inverted repeat at the start and as a repeat at the start and end._
 
 | Start 1 | End 1 | Start 2 | End 2 | Length of match 1 | Length of match 2| Percentage match |
 |-------------|-----------|-------------|-----------|-----------------------|----------------------|------------------|
@@ -107,7 +107,7 @@ Finally, for later analyses it was necessary to map the new annotation to the an
 
 When looking at the annotations list, the results vary greatly between genes.  For most of them, the new annotation agrees with the old one and the EggNOG annotation also agrees in many cases.  However, there are cases where none of them agree with each other and a fairly large number of cases where the EggNOG annotation doesn't agree with the other two.  See the table below for a few examples.
 
-_**Table 2.**  A few example of annotations from Prokka, the article (also Prokka) and EggNOG.  The full table has some more information such as KEGG IDs.
+_**Table 2.**  A few example of annotations from Prokka, the article (also Prokka) and EggNOG.  The full table has some more information such as KEGG IDs._
 
 | Prokka ID | Prokka annotation | Article ID | Article annotation | EggNOG annotation |
 |-------------|-----------|-------------|-----------|--------|
