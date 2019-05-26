@@ -90,7 +90,7 @@ The flags for the command mean the following:
  * --strain tells Prokka the strain name
  * --gram either pos or neg indicates if the species is Gram-positive or -negative
  * --usegenus tells Prokka to use genus specific databases if available
- * --proteins fasta file of trusted proteins to first annotate from.  Here used identified proteins from other species of _L. ferrophilum_
+ * --proteins fasta file of trusted proteins to first annotate from.  Here used identified proteins from other species of _L. ferriphilum_
  * --cpus give the number of CPU's to use.  0 for as many as are available
  * --rfam tells Prokka to also search for ncRNA's+
 
