@@ -159,12 +159,12 @@ As it turns out, I got 8 contigs in all, though one of them was far larger than 
 
 - A: A SAM file has, for each read in it, a header with the name of the read, the name of the reference and the position of the read on the reference sequence.  It also includes some other information in the header about the quality of the mapping and where the next read maps.  Finally, it includes the sequence of the read and a quality score for each base.  A BAM file is simply a compressed, binary version of a SAM file.  It includes all the same information but is considerably smaller and can't be read by a normal text editor.
 
-Read counting:
+#### Read counting:
 - Q: What is the distribution of the counts per gene? Are most genes expressed? How many counts would indicate that a gene is expressed? 
 
 - A: The counts vary considerably, from 0 to over 100000 reads per gene.  Almost all genes are expressed to some degree, though a large number of genes in the bioreactor samples have less than 10 reads counted.  A simple threshold for expression is 10 reads but this really depends on what the general read counts are for the sample and what you are looking for.  If the goal is to find a gene with very low expression, a few reads might be all that is available.
 
-Expression analyses:
+#### Expression analyses:
 - Q: How do the different samples and replicates cluster together? 
 
 - A: According to the PCA plot that can be seen in part 7 of the analysis, the biological replicates for each state cluster very well together.  The technical replicates are identical and as such, would represent the same points.
