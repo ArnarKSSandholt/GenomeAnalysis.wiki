@@ -169,7 +169,14 @@ As it turns out, I got 8 contigs in all, though one of them was far larger than 
 
 - A: According to the PCA plot that can be seen in part 7 of the analysis, the biological replicates for each state cluster very well together.  The technical replicates are identical and as such, would represent the same points.
 
-- What effect and implications has the p-value selection in the expression results? 
-- What is the q-value and how does it differ from the p-value? Which one should you use to determine if the result is statistically significant? 
-- Do you need any normalization step? What would you normalize against? Does DESeq do it? 
-- What would you do to increase the statistical power of your expression analysis? 
+- Q: What is the q-value and how does it differ from the p-value? Which one should you use to determine if the result is statistically significant? 
+
+- A: The q-value is a p-value that has been adjusted to take into account False Discovery Rate, which becomes an issue with multiple testing.  As each condition and each gene is tested multiple times, using the q-value is the safer bet.
+
+- Q: Do you need any normalization step? What would you normalize against? Does DESeq do it? 
+
+- A: For using DESeq2, prior normalization is not necessary.  In general, it would be important to normalize with respect to library size, i.e. samples from one condition simply have more reads for all genes and that needs to be taken into account.  If it isn't, the results would be skewed.  DESeq2 does this step internally and so it only takes in raw count data.
+
+- Q: What would you do to increase the statistical power of your expression analysis? 
+
+- A: Without being able to generate more raw data, there is no way to increase the power.  If there are technical replicates available, taking them into account by collapsing them into each other will increase power to a degree.  However, to really increase power, there simply need to be more biological replicates.  That is always the best solution, but it can be very expensive.
