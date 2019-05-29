@@ -8,8 +8,8 @@
   * [6. Mapping and counting](https://github.com/ArnarKSSandholt/GenomeAnalysis/wiki/Analyses#6-rna-mapping-and-counting)
   * [7. Differential expression analysis](https://github.com/ArnarKSSandholt/GenomeAnalysis/wiki/Analyses#7-rna-differential-expression-analysis)
 * [[Results and discussions]]
-  * [Intro](https://github.com/ArnarKSSandholt/GenomeAnalysis/wiki/Discussion-and-interpretation#intro)
   * [Metabolic capabilities](https://github.com/ArnarKSSandholt/GenomeAnalysis/wiki/Discussion-and-interpretation#metabolic-capabilities)
   * [Differential expression](https://github.com/ArnarKSSandholt/GenomeAnalysis/wiki/Discussion-and-interpretation#differential-expression)
+  * [General discussion](https://github.com/ArnarKSSandholt/GenomeAnalysis/wiki/Results-and-discussions#general-discussion)
 * [[Project plan]]
 * [Q&A](https://github.com/ArnarKSSandholt/GenomeAnalysis/wiki/Q&A)
