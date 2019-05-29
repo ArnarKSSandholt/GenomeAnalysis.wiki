@@ -1,6 +1,6 @@
 ## 1. Assembly
 
-In order to understand the mechanisms behind the interesting metabolic abilities of _L. ferriphilum_, it's genome needs to be analysed.  The analysis here will start with the same data that Christel et al began with in the paper and attempt to replicate their results.  This means starting with the assembly of the sequenced reads and annotating the genome bot structurally and functionally.  The results can than be interpreted by looking at the known capabilities of _L. ferriphilum_ and attempt to explain them with the results as well as possibly finding unknown capabilities.
+In order to understand the mechanisms behind the interesting metabolic abilities of _L. ferriphilum_, it's genome needed to be analysed.  The analysis here started with the same data that Christel et al began with in the paper and attempted to replicate their results.  This meant starting with the assembly of the sequenced reads and annotating the genome both structurally and functionally.  The results could than be interpreted by looking at the known capabilities of _L. ferriphilum_ and attempt to explain them with the results as well as possibly finding unknown capabilities.
 
 The first step of the analysis was to assemble the reads from the PacBio sequencing data provided by the authors of the L. ferriphilum paper.  The tool chosen to perform this analysis was Canu, one of the relatively few assembly programs that support assembling sequences from only PacBio data.  Canu not only assembles the reads into contigs but also performs a quality assessment and trims the reads of any low quality regions before assembling.  For this reason, no thorough quality assessment was run seperately on the reads before Canu was run.
 
@@ -22,14 +22,14 @@ Each of the options mean the following:
  * The stopOnReadQuality flag was set to false since Canu evaluates the quality of the reads to be too low and stops the assembly.  As there is no other data available, the assembly must be run on despite this.
  * The maxThreads option tells Canu the maximum number of threads it can use.  Each CPU has 2 threads and and 2 CPU's were used for the analysis.
 
-The quality checks that Canu runs on the data show that most of the sequenced reads, around 95% of them, are of too low quality and must be thrown out.  However, this is only ~2% of the bases that the entire set of reads covers, so this is likely not an issue.  Most of the remaining read then had to be trimmed to some extent but this is also to be expected given the likely presence of primers and possibly contaminants in the data.  This does show, however, that quality control steps are vital before going ahead with the assembly.
+The quality checks that Canu ran on the data showed that most of the sequenced reads, around 95% of them, are of too low quality and had to be thrown out.  However, this was only ~2% of the bases that the entire set of reads covered, so this was likely not an issue.  Most of the remaining reads then had to be trimmed to some extent but this was also to be expected given the likely presence of primers and possibly contaminants in the data.  This did show, however, that quality control steps are vital before going ahead with the assembly.
 
-The result of the assembly was a total of 8 contigs, with the largest one being 2577733 bases long.  This is a bit longer than the sequence used by Christel et al in the article, their sequence was 2569357 bases long.  This was then assessed in the next step of the analysis.
+The result of the assembly was a total of 8 contigs, with the largest one being 2577733 bases long.  This was a bit longer than the sequence used by Christel et al in the article, their sequence was 2569357 bases long.  This was then assessed in the next step of the analysis.
 
 
 ## 2. Assembly quality assessment
 
-With the contigs assembled, there was now a need to assess the quality of the assembly and to figure out if more quality control was necessary before continuing with the analysis.  The tool chosen for this assessment was Quast, which stands for Quality Assessment Tool.  It computes a variety of metrics about the assembly but it works best when compared with a reference.  Since assembly from the article was available, it was used as a reference for comparison.  
+With the contigs assembled, there was a need to assess the quality of the assembly and to figure out if more quality control was necessary before continuing with the analysis.  The tool chosen for this assessment was Quast, which stands for Quality Assessment Tool.  It computes a variety of metrics about the assembly but it works best when compared with a reference.  Since assembly from the article was available, it was used as a reference for comparison.  
 
 The following command was used to run Quast:
 
@@ -41,19 +41,19 @@ Here, only two flags were used.  -R indicates the reference genome while -t indi
 
 The result from Quast was that the entire length of the largest contig could be aligned perfectly to the reference but only in two pieces and so it was classified as misassembled.  The other 7 contigs either aligned with portions of the largest contig or didn't align with anything and therefore, they were not used for any further analyses.
 
-The reason for Quast reporting the assembly as a misassembly appears to be that the arbitrary starting point on the circular genome of _L. ferriphilum_ was different in the new assembly compared to the reference.  The alignment can be seen in the dotplot below, generated using Gepard:
+The reason for Quast reporting the assembly as a misassembly appeared to be that the arbitrary starting point on the circular genome of _L. ferriphilum_ was different in the new assembly compared to the reference.  The alignment can be seen in the dotplot below, generated using Gepard:
 
 ![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/quality_assessment/gepard_dotplots/dotplot_1contig_lferrart.jpeg)
 
 **_Image 1._** _A dotplot comparing the largest contig from the Canu assembly of the _L. ferriphilum_ genome and the assembled genome from the article by Christel et al.  Notice the repeats at the start and end of the sequence, an inverted one at the start and a normal one at either the start or the end._
 
-While it is clear that the new assembly aligns with the old, there is one issue here:  There is an inverted repeat present at the start of the assembly and a normal repeat at either the start or end of the assembly, effectively an overlap.  If you look closely, the same can be seen in the reference genome. For a clearer picture of the repeats, see the dotplot below:
+While it was clear that the new assembly aligned with the old, there was one issue:  There was an inverted repeat present at the start of the assembly and a normal repeat at either the start or end of the assembly, effectively an overlap.  By looking closely, the same can be seen in the reference genome. For a clearer picture of the repeats, see the dotplot below:
 
 ![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/quality_assessment/gepard_dotplots/dotplot_1contigx2_nocut.jpeg)
 
 **_Image 2._** _A dotplot comparing the largest contig from the assembly to itself.  The repeats are very obvious here._
 
-These repeats are fairly long, ~20000 bp.  That means that several genes are likely to be found on them and this could cause issues for later stages of the analysis, especially RNA mapping due to single reads mapping to many locations.  Therefore, it is important to get rid of these.  To find the exact location of the repeats, the NUCmer function of MUMmer was used.  Then, Samtools was used to cut off the right parts of the sequence.  See the commands below and the final dotplot:
+These repeats were fairly long, ~20000 bp.  That meant that several genes were likely to be found on them and this could have caused issues for later stages of the analysis, especially RNA mapping due to single reads mapping to many locations.  Therefore, it was important to get rid of these.  To find the exact location of the repeats, the NUCmer function of MUMmer was used.  Then, Samtools was used to cut off the right parts of the sequence.  See the commands below and the final dotplot:
 
 ```
 nucmer -maxmatch -nosimplify lferr_genome.fasta lferr_genome.fasta
@@ -75,11 +75,11 @@ _**Table 1.**  The relevant parts of the table that NUCmer outputs.  The sequenc
 
 _**Image 3.** A dotplot of the edited contig against itself.  The large repeats are no longer present though there are still smaller repeats along the sequence._
 
-From the dotplot, it is clear that the repeats at the start and end are gone.  However, a fairly large repeat still remains in the sequence though this one is in the middle and is hard to get rid of.  It may also be biologically relevant and therefore will remain.  The length of the edited contig is 2546901 bases, a bit shorter than the 2569357 base long contig used in the paper.  That one still has a large repeat remaining at the beginning and end of the seuqence which may expain this result.  Running Quast on the edited result did not change the the it much.  Quast still considers it a misassembly due to the mismatch in starting locations and the sequences still align perfectly with the reference.  However, the quality of the sequence should be better after the editing and it should help in mapping RNA reads later in the analysis.
+From the dotplot, it is clear that the repeats at the start and end are gone.  However, a fairly large repeat still remains in the sequence though this one is in the middle and is hard to get rid of.  It may also be biologically relevant and therefore was allowed to remain.  The length of the edited contig was 2546901 bases, a bit shorter than the 2569357 base long contig used in the paper.  That one still had a large repeat remaining at the beginning and end of the seuqence which may explain this result.  Running Quast on the edited result did not change it much.  Quast still considered it a misassembly due to the mismatch in starting locations and the sequences still aligned perfectly with the reference.  However, the quality of the sequence should have been better after the editing and it should help in mapping RNA reads later in the analysis.
 
 ## 3. Annotation
 
-In this project, we are interested in understanding the mechanisms that allow _L. ferriphilum_ to survive and thrive in the extreme environment that it is found in as well as those behind it's ability to metabolize iron and other metals.  To accomplish this, we want to annotate the genome of _L. ferriphilum_ both structurally and functionally.  This means that we must not only locate both protein coding and RNA coding genes but we must also find the function of the product they can be translated into.  Both of these goals can be achieved using Prokka, a type of annotation software.  The command used to run it is below:
+In this project,the interest lies in understanding the mechanisms that allow _L. ferriphilum_ to survive and thrive in the extreme environment that it is found in as well as those behind it's ability to metabolize iron and other metals.  To accomplish this, the genome of _L. ferriphilum_ needed to be annotated, both structurally and functionally.  This meant that not only locating both protein coding and RNA coding genes but also finding the function of the product they could be translated into.  Both of these goals could be achieved using Prokka, a type of annotation software.  The command used to run it is below:
 
 ```
 prokka --prefix lferr --force --addgenes --genus Leptospirillum --species ferriphilum --strain DSM_14647 
@@ -99,11 +99,11 @@ The flags for the command mean the following:
  * --cpus give the number of CPU's to use.  0 for as many as are available
  * --rfam tells Prokka to also search for ncRNA's+
 
-The output from running Prokka was a folder with files of various formats with information on identified genes and their products.  Prokka identified a total of 2588 genes of which 577 were labeled hypothetical proteins, meaning the sequence resembles a protein coding sequence but no function could be identified.  These results are fairly good, even comparing with the annotation from the article where 2541 genes were identified of which 646 were labeled as hypothetical proteins.  The reason for the difference in the number of genes identified is likely that different settings were used for Prokka, perhaps Christel et al did not search for ncRNA's as well.
+The output from running Prokka was a folder with files of various formats with information on identified genes and their products.  Prokka identified a total of 2588 genes of which 577 were labeled hypothetical proteins, meaning the sequence resembles a protein coding sequence but no function could be identified.  These results were fairly good, even comparing with the annotation from the article where 2541 genes were identified of which 646 were labeled as hypothetical proteins.  The reason for the difference in the number of genes identified could have been a difference in the settings of Prokka, a difference in the databases used to inform the annotation or a difference in the version of Prokka.
 
 In order to ensure that the annotation provided by Prokka was accurate, a different annotation software, called EggNOG-mapper, was applied on the genome.  EggNOG does not identify genes in a sequence, rather it takes in a fasta file with identified genes and tries to assign functional annotation to them.  EggNOG was used as an online tool rather than running it locally and it is available at [http://eggnog-mapper.embl.de/](http://eggnog-mapper.embl.de/).  
 
-Finally, for later analyses it was necessary to map the new annotation to the annotation carried out by Christel et al but this information can also help in finding the correct function of all the proteins.  To accomplish this, the BLAST+ command line application was used to compare every gene found in the new annotation with each gene from the annotation by Christel et al creating a list of corresponding genes.  This list was then merged with the information from the EggNOG-mapper annotation so that the annotations could be easily compared.
+Finally, for later analyses it was necessary to map the new annotation to the annotation carried out by Christel et al but this information could also help in finding the correct function of all the proteins.  To accomplish this, the BLAST+ command line application was used to compare every gene found in the new annotation with each gene from the annotation by Christel et al creating a list of corresponding genes.  This list was then merged with the information from the EggNOG-mapper annotation so that the annotations could be easily compared.
 
 When looking at the annotations list, the results vary greatly between genes.  For most of them, the new annotation agrees with the old one and the EggNOG annotation also agrees in many cases.  However, there are cases where none of them agree with each other and a fairly large number of cases where the EggNOG annotation doesn't agree with the other two.  See the table below for a few examples.
 
@@ -117,25 +117,25 @@ _**Table 2.**  A few example of annotations from Prokka, the article (also Prokk
 
 You can also look at the full table [here](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/annotation_comparison/fasta_merge.csv).  
 
-The genes that are most interesting here are ones that are connected to the special properties of _L. ferriphilum_, mainly the metabolic pathways related to metal resistance, low pH resistance, nitrogen and carbon dioxide fixation, creation of a biofilm, motility and other factors.  This specific information can be found in tables S1 to S8, where the annotation information is available for the specific genes Christel et al put into each functional category.  These tables were extracted and the genes from the new annotation were paired with their counterparts using the information in the annotation table.  This information could then be used for easier interpretation of the differential expression analysis.
+The genes that were most interesting here were ones that were connected to the special properties of _L. ferriphilum_, mainly the metabolic pathways related to metal resistance, low pH resistance, nitrogen and carbon dioxide fixation, creation of a biofilm, motility and other factors.  This specific information can be found in tables S1 to S8 of the paper, where the annotation information is available for the specific genes Christel et al put into each functional category.  These tables were extracted and the genes from the new annotation were paired with their counterparts using the information in the annotation table.  This information could then be used for easier interpretation of the differential expression analysis.
 
 Finally, the KEGG IDs that EggNOG gives can be used to highlight reactions that occur in _L. ferriphilum_ on KEGG's pathway maps.  This, along with information from tables S1-S8 will be discussed in the [Results and discussions](https://github.com/ArnarKSSandholt/GenomeAnalysis/wiki/Results-and-discussions) section.
 
 ## 4. Synteny comparison
 
-A good way of seeing how an organism has evolved differently from a relative is to do a synteny comparison of their genomes.  Here, we will look at a synteny of _L. ferriphilum_ and _Leptospirillum ferrooxidans_, a different species of the same genus which also has a fully sequenced genome.  Satsuma2 was used to do the synteny, producing files with the coordinates of corresponding portions of the two genomes.  This was then fed into MizBee, a visualization software, resulting in the graph below.
+A good way of seeing how an organism has evolved differently from a relative is to do a synteny comparison of their genomes.  A synteny was made for _L. ferriphilum_ and _Leptospirillum ferrooxidans_, a different species of the same genus which also has a fully sequenced genome.  Satsuma2 was used to do the synteny, producing files with the coordinates of corresponding portions of the two genomes.  This was then fed into MizBee, a visualization software, resulting in the graph below.
 
 ![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/synteny/mizbee_synteny.png)
 
 _**Image 4.**  The MizBee synteny graph._
 
-Another type of visualization can be achieved with Artemis, a genome viewer.  By first using BLAST to compare the two genomes and then having Artemis visualize it with both genomes and the comparison file we get the following image:
+Another type of visualization could be achieved with Artemis, a genome viewer.  By first using BLAST to compare the two genomes and then having Artemis visualize it with both genomes and the comparison file, the following image was made:
 
 ![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/synteny/artemis_synteny.png)
 
 _**Image 5.**  The Artemis synteny graph._
 
-Neither of these images is very easy to interpret but it is very clear that a fair bit of shuffling has occurred since these two species split.  It also seems that large chunks of the genome have been inverted (the red lines on picture from Artemis) while other, smaller parts don't map at all.  All in all, this is what one would expect from a synteny of two closely related species.  
+Neither of these images is very easy to interpret but it is very clear that a fair bit of shuffling has occurred since these two species split.  It also seems that large chunks of the genome have been inverted (the blue lines on the image from Artemis) while other, smaller parts don't map at all.  There is far less direct mapping than would be expected on the synteny, this may have been caused by mistakes in the synteny procedure.
 
 ## 5. RNA read quality assessment
 
