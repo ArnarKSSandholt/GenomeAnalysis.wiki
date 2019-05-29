@@ -44,27 +44,31 @@ Other systems that have been annotated are genes for flagellar formation and mov
 
 
 
-## Differential expression
+## Differential expression analysis
 
-The next step is to check if there is differential expression in the metabolic systems of interest in this analysis.  Tables S1-S8 from the article have information on which genes belong to these systems and so the information was used to find the corresponding genes in the new annotation.  This information was then used to plot the log2 fold change for each gene in each category.  This allows a comparison with a similar plot from the article.  
+The differential expression analysis showed that there was a large difference in the expression of the two groups of _L. ferriphilum_ in the continuous-culture and the bioleaching flasks.  In order to better understand the differences in expression for the genes involved in systems of particular interest to this analysis, the author used the annotation information to split the genes into several functional categories, listed in tables S1-S8 in the article, and plotted the log2 fold change in expression for each gene in each category, see image 7.  In order to compare the results of this analysis to the paper, a similar plot was created based on the data generated during the analysis for both the collapsed read version of the data and the one replicate version.  With this, the results can be compared and interpreted.
+
+![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/differential_expression/RNA_expr_plot_article.png)
+
+_**Image 7.**  Log2 fold change expression according to category from the article.  This plot shows data for both RNA and protein differential expression but only the RNA part was replicated in this analysis._
 
 ![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/differential_expression/RNA_expr_plot.jpeg)
 
-_**Image 13.**  Log2 fold change expression according to category for collapsed replicate data.  This plot and the following are jiggled for visual clarity, the horizontal position of data points is only relevant to categories._
+_**Image 8.**  Log2 fold change expression according to category for collapsed replicate data.  This plot and the following are jiggled for visual clarity, the horizontal position of data points is only relevant to categories._
 
 ![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/differential_expression/RNA_expr_plot_norepl.jpeg)
 
-_**Image 14.**  Log2 fold change expression according to category for data without technical replicate._
+_**Image 9.**  Log2 fold change expression according to category for data without technical replicate._
 
-![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/differential_expression/RNA_expr_plot_norepl.jpeg)
+The plots show that the results from this analysis are quite similar to those from the article though there are a few exceptions, for example the oxidative stress response shows two significantly expressed genes in this analysis that are not present in the plot from the article.  This suggests that either the mapping of genes between the genomes was not entirely correct or there are some genes that were present in the article tables that were not used for the final analysis.  Regardless, the main results are similar.  
 
-_**Image 15.**  Log2 fold change expression according to category from the article.  This plot shows data for both RNA and protein differential expression but only the RNA part was replicated in this analysis._
+Most genes that are significantly differentially expressed between the two goups are not highly expressed.  The biggest differences seem to be in metal resistance, motility, chemotaxis and polysaccharides, where expression was much higher for the samples from the bioleaching flasks.  It does seem reasonable that the genes in the metal resistance pathway are highly expressed given the presence of copper in the bioleaching solution as chalcopyrite was broken down.  Chemotaxis and motility may be due to movement towards the chalcopyrite or away from portions of the solution that had grown too toxic.  Finally, the polysaccharides genes likely have higher expression due to the need to form a biofilm in the bioleaching flasks.  The experiment shows that the behaviour of _L. ferriphilum_ does differ between the two conditions, though less than might be expected and it is likely worth conducting more experiments to analyse it more thoroughly.
 
-The plots show that the results from this analysis are quite similar to those from the article though there are a few exceptions, for example the oxidative stress response shows two significantly expressed genes in this analysis that are not present in the plot from the article.  This suggests that either the mapping of genes between the genomes was not entirely correct or there are some genes that were present in the article tables that were not used for the final analysis.  Regardless, the main results are similar.  Most genes that are significantly differentially expressed between the two states are not highly expressed.  The biggest differences seem to be in metal resistance and motility, where expression was much higher for the bacteria from the bioleaching flasks.  It does seem reasonable that the genes in the metal resistance pathway are highly expressed given the presence of copper in the bioleaching solution as chalcopyrite was broken down.
+
 
 ## General discussion
 
-This analysis had the main goal of replicating the analysis of the paper by Christel et al, verify their results and, if possible, improve upon them.  The results of the analysis, as seen in the analysis portion of this wiki, agree almost completely with the results of the paper.  The most pressing general concern is that there do appear to be some issues with the quality of the data.  The quality of the DNA reads was deemed to low for an assembly, though this might be because these were PacBio reads, and there are also some issues with the RNA data.  This is concerning as one of the main goals of the original paper was to produce a high-quality reference genome for _L. ferriphilum_.  
+This analysis had the main goal of replicating the analysis of the paper by Christel et al, verify their results and, if possible, improve upon them.  The results of the analysis, as seen in the analysis portion of this wiki, agree almost completely with the results of the paper.  The most pressing general concern is that there do appear to be some issues with the quality of the data.  The quality of the DNA reads was deemed to low for an assembly, though this might be because these were PacBio reads, and there were also some issues with the RNA data, namely that the technical replicates were entirely identical.  This is concerning as one of the main goals of the original paper was to produce a high-quality reference genome for _L. ferriphilum_ and low quality data will never give high quality results.
 
-Despite these potential issues, the analysis of the data was successful.  As the other two goals of the paper were to analyze the metabolic capabilities of _L. ferriphilum_ and to understand it's behaviour in two different settings, these will be discussed below.
+Despite these issues, the replication of the analysis was successful and went relatively smoothly.  This was undeniably a learning experience and it was interesting and refreshing to be able to work with a "real-world" problem.  
 
