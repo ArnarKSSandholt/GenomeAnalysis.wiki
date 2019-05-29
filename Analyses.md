@@ -117,11 +117,9 @@ _**Table 2.**  A few example of annotations from Prokka, the article (also Prokk
 
 You can also look at the full table [here](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/annotation_comparison/fasta_merge.csv).  
 
-The genes that are most interesting here are ones that are connected to the special properties of _L. ferriphilum_, mainly the metabolic pathways related to metal resistance, low pH resistance, nitrogen and carbon dioxide fixation, creation of a biofilm, motility and other factors.  This specific information can be found in tables S1 to S8, where the annotation information is available for the specific genes Christel et al put into each functional category.  These tables were extracted and the genes from the new annotation were paired with their counterparts using the information in the annotation table.  This information could then be used in later analyses.
+The genes that are most interesting here are ones that are connected to the special properties of _L. ferriphilum_, mainly the metabolic pathways related to metal resistance, low pH resistance, nitrogen and carbon dioxide fixation, creation of a biofilm, motility and other factors.  This specific information can be found in tables S1 to S8, where the annotation information is available for the specific genes Christel et al put into each functional category.  These tables were extracted and the genes from the new annotation were paired with their counterparts using the information in the annotation table.  This information could then be used for easier interpretation of the differential expression analysis.
 
-Finally, the KEGG IDs that EggNOG gives can be used to highlight reactions that occur in _L. ferriphilum_ on KEGG's pathway maps.  This is mostly for interpretation of the data and as such is left to the discussion section.
-
-!!!Think about whether the metabolic pathway stuff should be here!!!
+Finally, the KEGG IDs that EggNOG gives can be used to highlight reactions that occur in _L. ferriphilum_ on KEGG's pathway maps.  This, along with information from tables S1-S8 will be discussed in the [Results and discussions](https://github.com/ArnarKSSandholt/GenomeAnalysis/wiki/Results-and-discussions) section.
 
 ## 4. Synteny comparison
 
@@ -292,23 +290,7 @@ Clearly, there are more significant hits when the replicates are collapsed but t
 
 _**Image 12.**  A PCA plot of the data.  The two different states form very clear groups along PC1, showing that they do indeed differ._
 
-On the plot, it is clear that the sample from the two states differ greatly, as they split clearly along PC1 which covers 86% of the variance.  This suggests that _L. ferriphilum_ does indeed exhibit different behaviour in these two states with regards to gene expression.  The next step is to check if there is differential expression in the metabolic systems of interest in this analysis.  Tables S1-S8 from the article have information on which genes belong to these systems and so the information was used to find the corresponding genes in the new annotation.  This information was then used to plot the log2 fold change for each gene in each category.  This allows a comparison with a similar plot from the article.  
-
-![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/differential_expression/RNA_expr_plot.jpeg)
-
-_**Image 13.**  Log2 fold change expression according to category for collapsed replicate data.  This plot and the following are jiggled for visual clarity, the horizontal position of data points is only relevant to categories._
-
-![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/differential_expression/RNA_expr_plot_norepl.jpeg)
-
-_**Image 14.**  Log2 fold change expression according to category for data without technical replicate._
-
-![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/differential_expression/RNA_expr_plot_norepl.jpeg)
-
-_**Image 15.**  Log2 fold change expression according to category from the article.  This plot shows data for both RNA and protein differential expression but only the RNA part was replicated in this analysis._
-
-The plots show that the results from this analysis are quite similar to those from the article though there are a few exceptions, for example the oxidative stress response shows two significantly expressed genes in this analysis that are not present in the plot from the article.  This suggests that either the mapping of genes between the genomes was not entirely correct or there are some genes that were present in the article tables that were not used for the final analysis.  Regardless, the main results are similar.  Most genes that are significantly differentially expressed between the two states are not highly expressed.  The biggest differences seem to be in metal resistance and motility, where expression was much higher for the bacteria from the bioleaching flasks.  It does seem reasonable that the genes in the metal resistance pathway are highly expressed given the presence of copper in the bioleaching solution as chalcopyrite was broken down.
-
-This was the final step of the analysis.  For interpretation of the results, see the discussion section.
+On the plot, it is clear that the sample from the two states differ greatly, as they split clearly along PC1 which covers 86% of the variance.  This suggests that _L. ferriphilum_ does indeed exhibit different behaviour in these two states with regards to gene expression.  This result is fairly unsurprising, given the relatively different environmental conditions of the two groups.  Further analysis and interpretation of the results can be found in the [Results and discussions](https://github.com/ArnarKSSandholt/GenomeAnalysis/wiki/Results-and-discussions) section.
 
 
 
