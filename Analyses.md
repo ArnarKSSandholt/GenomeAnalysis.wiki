@@ -139,9 +139,9 @@ Neither of these images is very easy to interpret but it is very clear that a fa
 
 ## 5. RNA read quality assessment
 
-With the analysis of the genome we have obtained more information on the systems present in _L. ferriphilum_.  However, this information doesn't tell us anything about how exactly these systems are utilized during growth.  In order to understand this, Christel et al set up a growth experiment with cultures grown in a countinous-culture where the electron donor was ferrous iron (Fe<sup>2+</sup>), which _L. ferriphilum_ can oxidize to ferric iron (Fe<sup>3+</sup>), and cultures grown in flasks where the only source of energy was chalcopyrite (CuFeS<sub>2</sub>), a substance _L. ferriphilum_ is known to be able to break down.  A differential expression analysis on these two growth conditions should help to elucidate which genes are important for survival and growth in each condition.  For more information on the specifics of the growth medium, see the [article](https://aem.asm.org/content/84/3/e02091-17#sec-16).  The reads are short reads sequenced using Illumina technology.
+With the analysis of the genome, more information was obtained on the systems present in _L. ferriphilum_.  However, this information is not enough to understand how these systems are utilized during growth.  In order to understand this, Christel et al set up a growth experiment with cultures grown in a countinous-culture where the electron donor was ferrous iron (Fe<sup>2+</sup>), which _L. ferriphilum_ can oxidize to ferric iron (Fe<sup>3+</sup>), and cultures grown in flasks where the only source of energy was chalcopyrite (CuFeS<sub>2</sub>), a substance _L. ferriphilum_ is known to be able to break down for energy.  A differential expression analysis on these two growth conditions should help to elucidate which genes are important for survival and growth in each condition.  For more information on the specifics of the growth medium, see the [article](https://aem.asm.org/content/84/3/e02091-17#sec-16).  
 
-The first step of the differential expression analysis is quality checking and trimming the raw RNA reads provided by Christel et al [here](https://fairdomhub.org/investigations/162/snapshots/1).  Trimming was done using Trimmomatic whereas FastQC was used for quality checking.  The trimmed reads were provided and so Trimmomatic was not run during this analysis but the results below show the difference between the read before and after trimming.
+The first step of the differential expression analysis is quality checking and trimming the raw RNA reads provided by Christel et al [here](https://fairdomhub.org/investigations/162/snapshots/1).  Trimming was done using Trimmomatic whereas FastQC was used for quality checking.  The trimmed reads were provided and, as shown below, were of sufficient quality, so Trimmomatic was not run during this analysis.
 
 If Trimmomatic had been run, the command would have been something along these lines:
 
@@ -157,7 +157,7 @@ The trimmed and untrimmed reads were run through FastQC with the following comma
 fastqc -o fastqc_output -f fastq -t 4 data/RNA_noTrim/* data/RNA_Trim/*
 ```
 
-The output was then collated using MultiQC, a very useful application that allows you to view the output of several quality checking reports in single graphs.  Below, we can see the results from a few of the most important graphs: The sequence suality histogram, showing the average phred score of each base in every read, the adapter content, showing how large a portion of each read was found to be from adapters, and the per sequence GC content, showing the average GC content of reads from each file.  For this analysis, only the paired-end trimmed files were considered as those are the ones that would be used for further analysis.
+The output was then collated using MultiQC, a very useful application that allows viewing the output of several quality checking reports in single graphs.  Below are the results from a few of the most important graphs: The sequence suality histogram, showing the average Phred score of each base in every read, the adapter content, showing how large a portion of each read was found to be from adapters, and the per sequence GC content, showing the average GC content of reads from each file.  For this analysis, only the paired-end trimmed files were considered as those are the ones that would be used for further analysis.
 
 ![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/quality_assessment/fastqc_output/seq_quality_notrim.png)
 
@@ -177,7 +177,7 @@ _**Image 8.**  Graph showing the adapter content for the untrimmed files.  Clear
 
 _**Image 9.**  Graph showing the adapter content for the trimmed files.  With the trimming, the adapters have been almost completely removed._
 
-The images above show that there was a fair amount of adapters present in the raw read that needed to be removed.  Trimmomatic almost completely removed them, considerably improving the quality of the reads.  It does seem that there is some small amount still present but it shouldn't affect the analysis too heavily.
+The images above show that there was a fair amount of adapters present in the raw read that needed to be removed.  Trimmomatic almost completely removed them, considerably improving the quality of the reads.  It does seem that there is some small amount still present but it shouldn't have affected the analysis.
 
 ![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/quality_assessment/fastqc_output/seq_GC_content_notrim.png)
 
@@ -187,21 +187,21 @@ _**Image 10.**  Graph showing the average GC content for in each file of untrimm
 
 _**Image 11.**  Graph showing the average GC content for in each file of trimmed reads._ 
 
-The final set of images show the GC content and how it varies in each file.  The expected result is a normal curve, something that a few of the files get close to but others are quite distant from.  This parameter wasn't really improved by the trimming, which does make sense as the largest part of each file had an acceptable quality of read and the parts that were trimmed shouldn't be too biased in either direction.  Therefore, this speaks more of the general quality of the experiment, something that can't be improved with trimming.
+The final set of images shows the GC content and how it varies in each file.  The expected result was a normal curve, something that a few of the files get close to but others were quite distant from.  This parameter wasn't really improved by the trimming, which does make sense as the largest part of each file had an acceptable quality of read and the parts that were trimmed shouldn't have been too biased in either direction.  Therefore, this speaks more of the general quality of the experiment, something that can't be improved with trimming.
 
-While the GC content points to some potential issues with the data, the trimmed reads still fulfill the minimum criteria for continuing with the analysis: The quality of the reads is acceptable and any adapters have been trimmed away.  The next step, then, is mapping and counting.
+While the GC content pointed to some potential issues with the data, the trimmed reads still fulfilled the minimum criteria for continuing with the analysis: The quality of the reads was acceptable and any adapters had been trimmed away.  The next step, then, was mapping and counting.
 
 ## 6. RNA mapping and counting
 
-With the reads being of acceptable quality, the next step of the analysis is to map the read to the genome and then count the number of hits on each gene.  There are several options for mapping software but the one used here is the Burrows Wheeler Alignment Tool or BWA.  This tool is made for mapping low-divergence sequences against a large reference genome.  It consists of three algorithms with different use cases but the one used here is BWA-MEM, which is specialized for sequences 70bp to 1Mbp in length.  It is generally faster and more accurate than the others and especially better with shorter sequence Illumina reads such as those used here.
+With the reads being of acceptable quality, the next step of the analysis was to map the reada to the genome and then count the number of hits on each gene.  There are several options for mapping software but the one used here was the Burrows Wheeler Alignment Tool or BWA.  This tool is made for mapping low-divergence sequences against a large reference genome.  It consists of three algorithms with different use cases but the one used here was BWA-MEM, which is specialized for sequences 70bp to 1Mbp in length.  It is generally faster and more accurate than the others and especially better with shorter sequence Illumina reads such as those used here.
 
-As BWA produces output in large SAM or BAM files, the whole process of mapping and counting was piped together.  Once the reads were mapped, they had to be sorted using Samtools, software that is used to manipulate genomic data in SAM or BAM format.  The output from Samtools was then piped into HTSeq, software that is used to count reads that map to genomic features.  This would then output a file with counts for each gene for each condition and replicate.  There were 10 samples with three from the bioreactor, two from the bioleaching experiment and a technical replicate for each.  Before that, however, BWA required that a reference database be created with the following command:
+As BWA produces output in large SAM or BAM files, the whole process of mapping and counting was piped together to avoid them.  Once the reads were mapped, they had to be sorted using Samtools, software that is used to manipulate genomic data in SAM or BAM format.  The output from Samtools was then piped into HTSeq, software that is used to count reads that map to genomic features.  This would then output a file with counts for each gene for each condition and replicate.  There were 10 samples with three from the bioreactor, two from the bioleaching experiment and a technical replicate for each.  Before that, however, BWA required that a reference database be created with the following command:
 
 ```
 bwa index -p genome_ref_db.fasta lferr.fna
 ```
 
-Here, -p simply gives the name of the database to be created.  In this case, the database is simply the assembled _L. ferriphilum_ genome contained in the file lferr.fna.  With that done, each of the trimmed RNA read files had to be run through the pipeline separately.  Here is a sample command:
+Here, -p simply gives the name of the database to be created.  In this case, the database was the assembled _L. ferriphilum_ genome contained in the file lferr.fna from Prokka.  With that done, each of the trimmed RNA read files had to be run through the pipeline separately.  Here is a sample command:
 
 ```
 bwa mem -t 8 genome_ref_db.fasta data/RNA_Trim/ERR2036629_P1.trim.fastq.gz data/RNA_Trim/ERR2036629_P2.trim.fastq.gz  | 
@@ -220,13 +220,13 @@ The flags mean the following:
 
 This resulted in 10 files that contained feature identifiers and the number of reads mapped to them as well as some statistics on how many reads were dropped due to quality or ambiguous mapping.  Something peculiar that should be brought up is that the technical replicates had exactly the same number of reads attributed to each feature.  This means that they were exactly the same, with absolutely no variance between them.  This seems suspicious since there ought to be at least a small amount of variance simply by doing two different runs in the sequencer with the same sample.  They were nonetheless used in the expression analysis as nothing in the metadata indicates that there should be any issue with the replicates.
 
-With the reads counted, the next step is to do the differential expression analysis.
+With the reads counted, the next step was to do the differential expression analysis.
 
 ## 7. RNA differential expression analysis
 
-A differential expression analysis is used to figure out the difference in gene expression between two or more states.  In this analysis, there are two states: _L. ferriphilum_ growing in a continuous culture with iron supplements and in flasks containing chalcopyrite.  The point of a differential expression analysis is to find which genes are significantly differentially expressed between the states and the degree of the difference.  Several different tools and packages have been developed for this type of analysis, such as edgeR and Limma, but for this analysis the DESeq2 R package is used.  R is a programming language that is widely used for statistics and making graphs and DESeq2 is a fairly easy-to-use package for differential expression analysis.
+A differential expression analysis is used to figure out the difference in gene expression between two or more groups or conditions.  In this analysis, there are two conditions: _L. ferriphilum_ growing in a continuous culture with iron supplements and in flasks containing chalcopyrite.  The point of a differential expression analysis is to find which genes are significantly differentially expressed between the condtions and the degree of the difference.  Several different tools and packages have been developed for this type of analysis, such as edgeR and Limma, but for this analysis the DESeq2 R package was used.  R is a programming language that is widely used for statistics and making graphs and DESeq2 is a fairly easy-to-use package for differential expression analysis.
 
-The first step of the analysis was to take the lists from HTSeq and putting them into a single table.  As there were technical replicates, these needed to be included in the analysis.  However, as mentioned in part 5, they were a bit suspicious, so the analysis was done in two ways: First by summing the reads counts from replicates of the same analysis and then by throwing out the replicate.  The former gives more significant results and should be fine if the replicate is correct.  The second is more certain, however.  Below is the head of the resulting table for the summed replicates:
+The first step of the analysis was to take the lists from HTSeq and putting them into a single table.  As there were technical replicates, these needed to be included in the analysis.  However, as mentioned in part 6, they were a bit suspicious, so the analysis was done in two ways: First by summing the reads counts from replicates of the same analysis and then by throwing out the replicate.  The former gives more significant results and should be fine if the replicate is correct.  The second is more certain, however.  Below is the head of the resulting table for the summed replicates:
 
 _**Table 3.**  The head of the count table with collapsed replicates.  The other one is the same but with half the number of reads in each cell._
 
@@ -284,7 +284,7 @@ low counts [2]     : 98, 3.9%
 (mean count < 9)
 ```
 
-Clearly, there are more significant hits when the replicates are collapsed but the difference is not very large.  A fair number of genes are found to be differentially expressed, ~800 genes, which makes up around a third of the annotated genes in the _L. ferriphilum_ genome.  Next, a PCA analysis was done to see if the biological replicates from the two states grouped together.
+Clearly, there are more significant hits when the replicates are collapsed but this was to be expected as adding them together effectively doubled the sequencing depth.  A fair number of genes were found to be differentially expressed, ~800, which makes up around a third of the annotated genes in the _L. ferriphilum_ genome.  Next, a PCA analysis was done to see if the biological replicates from the two conditions grouped together.
 
 ![](https://github.com/ArnarKSSandholt/GenomeAnalysis/blob/master/analyses/differential_expression/pca_plot.jpeg)
 
