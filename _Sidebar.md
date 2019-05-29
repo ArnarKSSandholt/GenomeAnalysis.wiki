@@ -7,7 +7,7 @@
   * [5. RNA quality assessment](https://github.com/ArnarKSSandholt/GenomeAnalysis/wiki/Analyses#5-rna-read-quality-assessment)
   * [6. Mapping and counting](https://github.com/ArnarKSSandholt/GenomeAnalysis/wiki/Analyses#6-rna-mapping-and-counting)
   * [7. Differential expression analysis](https://github.com/ArnarKSSandholt/GenomeAnalysis/wiki/Analyses#7-rna-differential-expression-analysis)
-* [[Discussion and interpretation]]
+* [[Results and discussions]]
   * [Intro](https://github.com/ArnarKSSandholt/GenomeAnalysis/wiki/Discussion-and-interpretation#intro)
   * [Metabolic capabilities](https://github.com/ArnarKSSandholt/GenomeAnalysis/wiki/Discussion-and-interpretation#metabolic-capabilities)
   * [Differential expression](https://github.com/ArnarKSSandholt/GenomeAnalysis/wiki/Discussion-and-interpretation#differential-expression)
