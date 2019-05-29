@@ -144,7 +144,7 @@ As it turns out, I got 8 contigs in all, though one of them was far larger than 
 
 - Q: How many reads do not map to genes? What does that mean? How does that relate to the type of sequencing data you are mapping? 
 
-- A: Around 7-8000000 for the bioreactor samples but 1.6-2 million for the bioleaching ones.  As the data here is RNA reads, most reads should map to genes and for the bioleaching data, this is true.  
+- A: Around 7-800.000 for the bioreactor samples but 1.6-2 million for the bioleaching ones.  As the data here is RNA reads, most reads should map to genes and for the bioleaching data, this is true.  
 
 - Q: What do you interpret from your reads coverage differences across the genome? 
 
